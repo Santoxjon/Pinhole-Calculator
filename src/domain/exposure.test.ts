@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   calculateAdvancedExposure,
   calculateExposure,
+  evaluateExposure,
   formatExposure,
   isMeterApertureValid,
 } from './exposure.ts';
@@ -12,6 +13,30 @@ test('advanced exposure moves from the shadow time to the highlight time in stop
     calculateAdvancedExposure(64, 4, balance).seconds;
   assert.deepEqual([0, 0.25, 0.5, 0.75, 1].map(at), [64, 32, 16, 8, 4]);
   assert.equal(calculateAdvancedExposure(1 / 3, 1 / 3, 0.5).seconds, 1 / 3);
+});
+
+test('rejects invalid endpoints and priorities in advanced mode', () => {
+  for (const balance of [-0.01, 1.01, NaN, Infinity])
+    assert.throws(() => calculateAdvancedExposure(64, 4, balance), RangeError);
+  for (const time of [0, -1, NaN, Infinity]) {
+    assert.throws(() => calculateAdvancedExposure(time, 4, 0), RangeError);
+    assert.throws(() => calculateAdvancedExposure(64, time, 1), RangeError);
+  }
+});
+
+test('distinguishes missing inputs, invalid ranges and reversed readings', () => {
+  assert.equal(
+    evaluateExposure(undefined, 16, 100, 1 / 60).status,
+    'fillInputs',
+  );
+  assert.equal(evaluateExposure(0.001, 16, 100, 1 / 60).status, 'pinholeRange');
+  assert.equal(evaluateExposure(180, 40, 100, 1 / 60).status, 'apertureRange');
+  assert.equal(
+    evaluateExposure(180, 16, 100, 1 / 125, { shutter: 1 / 60, priority: 0.5 })
+      .status,
+    'readingOrder',
+  );
+  assert.equal(evaluateExposure(180, 16, 100, 1 / 60).status, 'ready');
 });
 
 test('converts the agreed meter reading to ISO 6 at f/180', () => {

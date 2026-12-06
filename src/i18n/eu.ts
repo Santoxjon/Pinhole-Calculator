@@ -54,7 +54,7 @@ export const eu: Translation = {
   hourUnit: 'h',
   fillInputs: 'Bete eremuak esposizio-denbora kalkulatzeko.',
   apertureRange: 'Diafragmaren f zenbakiak 1 eta 32 artean egon behar du.',
-  pinholeRange: 'Sartu zenbaki positibo bat ezarpen bakoitzean.',
+  pinholeRange: 'Sartu gutxienez 0,01eko f zenbakia.',
   range: 'Ezarpen hauek kalkulu-tartea gainditzen dute.',
   changeLanguage: 'Hizkuntza aldatu',
   chooseLanguage: 'Aukeratu zure hizkuntza',

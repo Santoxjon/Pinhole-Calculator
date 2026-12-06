@@ -51,7 +51,7 @@ export const en = {
   hourUnit: 'hr',
   fillInputs: 'Fill in the inputs to get the exposure time.',
   apertureRange: 'Enter a meter aperture between 1 and 32.',
-  pinholeRange: 'Enter a positive number for every setting.',
+  pinholeRange: 'Enter a pinhole f-number of at least 0.01.',
   range: 'These settings exceed the calculation range.',
   changeLanguage: 'Change language',
   chooseLanguage: 'Choose your language',

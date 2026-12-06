@@ -1,4 +1,5 @@
 export const PAPER_ISO = 6;
+export const PINHOLE_MIN = 0.01;
 
 export const METER_APERTURE_MIN = 1;
 export const METER_APERTURE_MAX = 32;
@@ -30,6 +31,19 @@ export function calculateAdvancedExposure(
   highlights: number,
   balance: number,
 ): AdvancedExposure {
+  if (
+    !Number.isFinite(shadows) ||
+    shadows <= 0 ||
+    !Number.isFinite(highlights) ||
+    highlights <= 0 ||
+    !Number.isFinite(balance) ||
+    balance < 0 ||
+    balance > 1
+  ) {
+    throw new RangeError(
+      'Exposure times must be positive and priority must be between 0 and 1.',
+    );
+  }
   // Blend in stops so the midpoint is equally far from both readings in EV.
   const seconds =
     balance === 0 || shadows === highlights
@@ -39,7 +53,15 @@ export function calculateAdvancedExposure(
         : 2 **
           (Math.log2(shadows) * (1 - balance) +
             Math.log2(highlights) * balance);
-  return { shadows, highlights, balance, seconds };
+  return {
+    shadows,
+    highlights,
+    balance,
+    seconds: Math.max(
+      Math.min(shadows, highlights),
+      Math.min(seconds, Math.max(shadows, highlights)),
+    ),
+  };
 }
 
 export type ExposureEvaluation =
@@ -60,7 +82,10 @@ export function evaluateExposure(
   shutter: number,
   highlights?: { shutter: number; priority: number },
 ): ExposureEvaluation {
-  if (pinhole !== undefined && (!Number.isFinite(pinhole) || pinhole <= 0))
+  if (
+    pinhole !== undefined &&
+    (!Number.isFinite(pinhole) || pinhole < PINHOLE_MIN)
+  )
     return { status: 'pinholeRange' };
   if (aperture !== undefined && !isMeterApertureValid(aperture))
     return { status: 'apertureRange' };

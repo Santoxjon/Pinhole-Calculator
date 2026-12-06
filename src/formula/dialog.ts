@@ -69,7 +69,7 @@ export function createFormulaDialog() {
         ? evaluation.status
         : undefined;
     incomplete.hidden = problem === undefined;
-    incomplete.textContent = problem ? t.fillInputs : '';
+    incomplete.textContent = problem ? t[problem] : '';
     const advanced =
       evaluation?.status === 'ready' ? evaluation.advanced : undefined;
     const combined = advanced

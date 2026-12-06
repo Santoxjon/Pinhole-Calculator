@@ -41,11 +41,11 @@
               name="pinhole"
               type="number"
               inputmode="decimal"
-              min="0.01"
               step="any"
               placeholder="180"
               required
             />
+            <p id="camera-input-error" class="help input-error" hidden></p>
             <p class="help">
               <span data-i18n="cameraHelp"
                 >Enter the number on your camera, for example 180.</span
@@ -99,6 +99,7 @@
               role="group"
               aria-labelledby="meter-title"
             ></div>
+            <p id="meter-input-error" class="help input-error" hidden></p>
             <div id="advanced-fields" class="meter-reveal" inert>
               <div>
                 <h3

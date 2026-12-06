@@ -24,7 +24,10 @@ export function createPinholeDialog(getLanguage: () => Language) {
     diameter.setAttribute('aria-valuetext', `${format.format(d)} mm`);
     distance.setAttribute(
       'aria-invalid',
-      String(distance.value !== '' && !distance.validity.valid),
+      String(
+        (distance.value !== '' || distance.validity.badInput) &&
+          !distance.validity.valid,
+      ),
     );
     next.disabled = !valid;
     requireElement<HTMLElement>('#pinhole-result-section').hidden = !valid;

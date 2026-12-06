@@ -53,7 +53,7 @@ export const es: Translation = {
   hourUnit: 'h',
   fillInputs: 'Rellena los campos para obtener el tiempo de exposición.',
   apertureRange: 'Introduce una apertura del fotómetro entre 1 y 32.',
-  pinholeRange: 'Introduce un número positivo en cada ajuste.',
+  pinholeRange: 'Introduce un número f de al menos 0,01.',
   range: 'Estos ajustes superan el rango de cálculo.',
   changeLanguage: 'Cambiar idioma',
   chooseLanguage: 'Elige tu idioma',

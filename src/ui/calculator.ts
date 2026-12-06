@@ -4,9 +4,9 @@ import { requireElement } from './dom';
 import { bindDialogBackdrop, closeDialog } from './dialog';
 import {
   evaluateExposure,
-  isMeterApertureValid,
   formatExposure,
   PAPER_ISO,
+  PINHOLE_MIN,
   type ExposureEvaluation,
 } from '../domain/exposure';
 import { translations, type Language } from '../i18n';
@@ -21,6 +21,11 @@ export function createCalculator(
 
   const form = requireElement<HTMLFormElement>('#calculator');
   const pinhole = requireElement<HTMLInputElement>('#pinhole');
+  pinhole.min = String(PINHOLE_MIN);
+  const cameraError = requireElement<HTMLParagraphElement>(
+    '#camera-input-error',
+  );
+  const meterError = requireElement<HTMLParagraphElement>('#meter-input-error');
   const advanced = requireElement<HTMLInputElement>('#advanced');
   const balance = requireElement<HTMLInputElement>('#exposure-balance');
   const output = requireElement<HTMLOutputElement>('#exposure');
@@ -71,12 +76,7 @@ export function createCalculator(
             Array.from(input.options).some((option) => option.value === value)
           )
             input.value = value;
-        } else if (
-          value === '' ||
-          (Number.isFinite(Number(value)) &&
-            Number(value) > 0 &&
-            (input === pinhole || isMeterApertureValid(Number(value))))
-        ) {
+        } else {
           input.value = value;
         }
       }
@@ -89,6 +89,16 @@ export function createCalculator(
     return input.value === '' && !input.validity.badInput
       ? undefined
       : input.valueAsNumber;
+  }
+
+  function showFieldError(
+    field: HTMLInputElement | HTMLSelectElement,
+    message: HTMLParagraphElement,
+    invalid: boolean,
+  ): void {
+    field.setAttribute('aria-invalid', String(invalid));
+    if (invalid) field.setAttribute('aria-describedby', message.id);
+    else field.removeAttribute('aria-describedby');
   }
 
   function update(): void {
@@ -122,18 +132,27 @@ export function createCalculator(
         ? { shutter: Number(highlights.shutter.value), priority }
         : undefined,
     );
-    meter.aperture.setAttribute(
-      'aria-invalid',
-      String(evaluation.status === 'apertureRange'),
-    );
+    const invalidCamera = evaluation.status === 'pinholeRange';
+    const invalidAperture = evaluation.status === 'apertureRange';
+    const invalidOrder = evaluation.status === 'readingOrder';
+    cameraError.hidden = !invalidCamera;
+    cameraError.textContent = invalidCamera ? t.pinholeRange : '';
+    meterError.hidden = !invalidAperture && !invalidOrder;
+    meterError.textContent = invalidAperture
+      ? t.apertureRange
+      : invalidOrder
+        ? t.readingOrder
+        : '';
+    showFieldError(pinhole, cameraError, invalidCamera);
+    showFieldError(meter.aperture, meterError, invalidAperture);
+    showFieldError(meter.shutter, meterError, invalidOrder);
+    showFieldError(highlights.shutter, meterError, invalidOrder);
 
     detail.textContent = '';
     onExposureChange(isAdvanced ? evaluation : undefined);
     output.classList.toggle('is-empty', evaluation.status !== 'ready');
     if (evaluation.status !== 'ready') {
-      output.textContent = t.fillInputs;
-      if (evaluation.status !== 'fillInputs')
-        detail.textContent = t[evaluation.status];
+      output.textContent = t[evaluation.status];
       return;
     }
 
@@ -180,10 +199,7 @@ export function createCalculator(
   });
 
   form.addEventListener('input', handleInput);
-  form.addEventListener('change', (event) => {
-    if (event.target === balance) saveInputs();
-    else handleInput(event);
-  });
+  balance.addEventListener('change', saveInputs);
   form.addEventListener('submit', (event) => event.preventDefault());
   restoreInputs();
   return { update };
