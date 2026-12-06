@@ -49,7 +49,6 @@ export function createPinholeDialog(getLanguage: () => Language) {
   });
   trigger.addEventListener('click', (event) => {
     event.preventDefault();
-    distance.value = '50';
     update();
     dialog.showModal();
     requireElement<HTMLElement>('#pinhole-title').focus();
