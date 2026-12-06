@@ -24,6 +24,8 @@ export const es: Translation = {
     'En modo Avanzado, ambas lecturas usan el mismo ISO y diafragma para que solo varíe la velocidad entre sombras y luces. Cambia el ISO y el diafragma en Sombras para actualizar las dos lecturas.',
   readingOrder:
     'La lectura de las luces debe dar una exposición más corta que la de las sombras. Revisa ambas lecturas.',
+  formulaAdvanced:
+    'En modo avanzado, calculamos un tiempo para cada lectura y los combinamos por pasos de exposición. El punto medio queda a la misma distancia de ambos en EV.',
   description:
     'Introduce los ajustes que dan una exposición correcta en tu fotómetro o cámara. Por ejemplo: ISO 100, f/16, 1/60.',
   iso: 'ISO',
@@ -31,7 +33,8 @@ export const es: Translation = {
   shutter: 'Velocidad',
   shutterShort: 'Velocidad',
   result: 'TIEMPO DE EXPOSICIÓN',
-  formulaTitle: 'Cómo se calcula la exposición',
+  formulaTitle: 'Calcular la exposición',
+  formulaAdvancedTitle: 'Combinar las exposiciones',
   formulaIntro:
     'Convertimos la lectura del fotómetro en una exposición equivalente para tu cámara estenopeica, usando papel ISO 6.',
   formulaLegendTime: 'tiempo de exposición',
@@ -40,7 +43,6 @@ export const es: Translation = {
   formulaLegendMeterAperture: 'f medido',
   formulaLegendMeterIso: 'ISO medido',
   formulaLegendPaperIso: 'ISO 6 papel',
-  formulaExampleIntro: 'Con tus ajustes:',
   formulaEquation:
     'Tiempo = tiempo medido × (número f estenopeico ÷ número f medido)² × (ISO medido ÷ 6)',
   formulaExplanation:

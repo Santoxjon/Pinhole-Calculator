@@ -22,6 +22,8 @@ export const en = {
     'In advanced mode, both readings use the same ISO and aperture so that only shutter speed varies between shadows and highlights. Change ISO and aperture under Shadows to update both readings.',
   readingOrder:
     'The highlights reading should give a shorter exposure than the shadows reading. Check both readings.',
+  formulaAdvanced:
+    'In advanced mode, we convert each reading to an exposure time and blend the two in exposure stops. The midpoint is halfway between them in EV.',
   description:
     'Use the settings that give a correct exposure on your meter or digital camera.',
   iso: 'ISO',
@@ -29,7 +31,8 @@ export const en = {
   shutter: 'Shutter speed',
   shutterShort: 's. speed',
   result: 'YOUR EXPOSURE TIME',
-  formulaTitle: 'How the exposure is calculated',
+  formulaTitle: 'Calculate exposure',
+  formulaAdvancedTitle: 'Combine exposures',
   formulaIntro:
     'We convert your light-meter reading into an equivalent exposure for your pinhole camera, using ISO 6 paper.',
   formulaLegendTime: 'exposure time',
@@ -38,7 +41,6 @@ export const en = {
   formulaLegendMeterAperture: 'f metered',
   formulaLegendMeterIso: 'metered ISO',
   formulaLegendPaperIso: 'Paper ISO 6',
-  formulaExampleIntro: 'With your settings:',
   formulaEquation:
     'Time = metered time × (pinhole f-number ÷ metered f-number)² × (metered ISO ÷ 6)',
   formulaExplanation:

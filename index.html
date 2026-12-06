@@ -186,46 +186,50 @@
     </dialog>
     <dialog id="formula-dialog" aria-labelledby="formula-title">
       <div class="formula-dialog-content">
-        <h2
-          id="formula-title"
-          class="title is-5"
-          data-i18n="formulaTitle"
-          tabindex="-1"
-          autofocus
-        >
-          How the exposure is calculated
+        <h2 id="formula-title" class="title is-5" tabindex="-1" autofocus>
+          Calculate exposure
         </h2>
-        <p data-i18n="formulaIntro"></p>
-        <div id="formula-equation" class="formula-equation"></div>
-        <div class="formula-legend">
-          <div>
-            <span class="formula-symbol">t:</span>
-            <span data-i18n="formulaLegendTime"></span>
+        <div id="formula-basic">
+          <p data-i18n="formulaIntro"></p>
+          <div id="formula-equation" class="formula-equation"></div>
+          <div class="formula-legend">
+            <div>
+              <span class="formula-symbol">t:</span>
+              <span data-i18n="formulaLegendTime"></span>
+            </div>
+            <div>
+              <span class="formula-symbol">t<sub>m</sub>:</span>
+              <span data-i18n="formulaLegendMeterTime"></span>
+            </div>
+            <div>
+              <span class="formula-symbol">f<sub>e</sub>:</span>
+              <span data-i18n="formulaLegendPinhole"></span>
+            </div>
+            <div>
+              <span class="formula-symbol">f<sub>m</sub>:</span>
+              <span data-i18n="formulaLegendMeterAperture"></span>
+            </div>
+            <div>
+              <span class="formula-symbol">ISO<sub>m</sub>:</span>
+              <span data-i18n="formulaLegendMeterIso"></span>
+            </div>
+            <div
+              class="formula-paper-iso"
+              data-i18n="formulaLegendPaperIso"
+            ></div>
           </div>
-          <div>
-            <span class="formula-symbol">t<sub>m</sub>:</span>
-            <span data-i18n="formulaLegendMeterTime"></span>
-          </div>
-          <div>
-            <span class="formula-symbol">f<sub>e</sub>:</span>
-            <span data-i18n="formulaLegendPinhole"></span>
-          </div>
-          <div>
-            <span class="formula-symbol">f<sub>m</sub>:</span>
-            <span data-i18n="formulaLegendMeterAperture"></span>
-          </div>
-          <div>
-            <span class="formula-symbol">ISO<sub>m</sub>:</span>
-            <span data-i18n="formulaLegendMeterIso"></span>
-          </div>
-          <div
-            class="formula-paper-iso"
-            data-i18n="formulaLegendPaperIso"
-          ></div>
+          <p data-i18n="formulaExplanation"></p>
         </div>
-        <p data-i18n="formulaExplanation"></p>
-        <p id="formula-example-intro"></p>
-        <div id="formula-example" class="formula-equation"></div>
+        <p id="formula-advanced" data-i18n="formulaAdvanced" hidden></p>
+        <p id="formula-incomplete" hidden></p>
+        <p id="formula-reference-times" hidden>
+          <span class="formula-reference-times">
+            <span id="formula-shadow-time"></span>
+            <span>·</span>
+            <span id="formula-highlight-time"></span>
+          </span>
+        </p>
+        <div id="formula-example" class="formula-equation" hidden></div>
         <button
           id="close-formula"
           type="button"

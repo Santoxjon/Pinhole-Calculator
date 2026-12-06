@@ -13,8 +13,8 @@ const language = createLanguagePicker(() => {
   calculator.update();
   pinholeDialog.update();
 });
-const calculator = createCalculator(language.getLanguage, (settings) => {
-  void formula.render(language.getLanguage(), settings);
+const calculator = createCalculator(language.getLanguage, (evaluation) => {
+  formula.render(language.getLanguage(), evaluation);
 });
 const pinholeDialog = createPinholeDialog(language.getLanguage);
 language.start();

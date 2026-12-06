@@ -7,14 +7,14 @@ import {
   isMeterApertureValid,
   formatExposure,
   PAPER_ISO,
-  type ExposureSettings,
+  type ExposureEvaluation,
 } from '../domain/exposure';
 import { translations, type Language } from '../i18n';
 import { readStorage, writeStorage } from '../platform/storage';
 
 export function createCalculator(
   getLanguage: () => Language,
-  onSettingsChange: (settings: ExposureSettings) => void,
+  onExposureChange: (advanced?: ExposureEvaluation) => void,
 ) {
   const meter = renderMeterFields();
   const highlights = renderHighlightFields();
@@ -128,12 +128,7 @@ export function createCalculator(
     );
 
     detail.textContent = '';
-    onSettingsChange({
-      pinhole: Number(pinhole.value),
-      aperture: Number(meter.aperture.value),
-      iso: Number(meter.iso.value),
-      shutter: Number(meter.shutter.value),
-    });
+    onExposureChange(isAdvanced ? evaluation : undefined);
     output.classList.toggle('is-empty', evaluation.status !== 'ready');
     if (evaluation.status !== 'ready') {
       output.textContent = t.fillInputs;
