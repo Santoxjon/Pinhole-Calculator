@@ -1,10 +1,11 @@
-import { renderMeterFields } from './meter-fields';
+import { renderHighlightFields, renderMeterFields } from './meter-fields';
 import { bindNumericInput } from './numeric-input';
 import { requireElement } from './dom';
+import { bindDialogBackdrop, closeDialog } from './dialog';
 import {
-  calculateExposure,
-  formatExposure,
+  evaluateExposure,
   isMeterApertureValid,
+  formatExposure,
   PAPER_ISO,
   type ExposureSettings,
 } from '../domain/exposure';
@@ -15,38 +16,56 @@ export function createCalculator(
   getLanguage: () => Language,
   onSettingsChange: (settings: ExposureSettings) => void,
 ) {
-  renderMeterFields();
+  const meter = renderMeterFields();
+  const highlights = renderHighlightFields();
 
   const form = requireElement<HTMLFormElement>('#calculator');
+  const pinhole = requireElement<HTMLInputElement>('#pinhole');
+  const advanced = requireElement<HTMLInputElement>('#advanced');
+  const balance = requireElement<HTMLInputElement>('#exposure-balance');
   const output = requireElement<HTMLOutputElement>('#exposure');
   const detail = requireElement<HTMLParagraphElement>('#result-detail');
+  const shadowCaption = requireElement<HTMLDivElement>('#shadow-caption');
+  const meterFields = requireElement('#meter-fields');
+  const advancedFields = requireElement<HTMLDivElement>('#advanced-fields');
 
   const settingsStorageKey = 'pinhole-settings';
-  const inputIds = ['pinhole', 'iso', 'aperture', 'shutter'] as const;
+  const baseInputs = [pinhole, ...Object.values(meter)];
+  const savedInputs = [...baseInputs, highlights.shutter];
 
   function saveInputs(): void {
     const values = Object.fromEntries(
-      inputIds.map((id) => [
-        id,
-        requireElement<HTMLInputElement | HTMLSelectElement>(`#${id}`).value,
-      ]),
+      savedInputs.map((input) => [input.id, input.value]),
     );
-    writeStorage(settingsStorageKey, JSON.stringify(values));
+    writeStorage(
+      settingsStorageKey,
+      JSON.stringify({
+        ...values,
+        advanced: advanced.checked,
+        balance: balance.valueAsNumber,
+      }),
+    );
   }
 
   function restoreInputs(): void {
     try {
-      const values: unknown = JSON.parse(
+      const parsed: unknown = JSON.parse(
         readStorage(settingsStorageKey) ?? 'null',
       );
-      if (!values || typeof values !== 'object' || Array.isArray(values))
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
         return;
-      for (const id of inputIds) {
-        const value = (values as Record<string, unknown>)[id];
+      const values = parsed as Record<string, unknown>;
+      advanced.checked = values.advanced === true;
+      if (
+        typeof values.balance === 'number' &&
+        values.balance >= 0 &&
+        values.balance <= 100
+      )
+        balance.valueAsNumber = values.balance;
+
+      for (const input of savedInputs) {
+        const value = values[input.id];
         if (typeof value !== 'string') continue;
-        const input = requireElement<HTMLInputElement | HTMLSelectElement>(
-          `#${id}`,
-        );
         if (input instanceof HTMLSelectElement) {
           if (
             Array.from(input.options).some((option) => option.value === value)
@@ -56,7 +75,7 @@ export function createCalculator(
           value === '' ||
           (Number.isFinite(Number(value)) &&
             Number(value) > 0 &&
-            (id !== 'aperture' || isMeterApertureValid(Number(value))))
+            (input === pinhole || isMeterApertureValid(Number(value))))
         ) {
           input.value = value;
         }
@@ -66,73 +85,110 @@ export function createCalculator(
     }
   }
 
-  function readSettings(): ExposureSettings {
-    return {
-      pinhole: Number(requireElement<HTMLInputElement>('#pinhole').value),
-      aperture: Number(requireElement<HTMLInputElement>('#aperture').value),
-      iso: Number(requireElement<HTMLSelectElement>('#iso').value),
-      shutter: Number(requireElement<HTMLSelectElement>('#shutter').value),
-    };
+  function readNumber(input: HTMLInputElement): number | undefined {
+    return input.value === '' && !input.validity.badInput
+      ? undefined
+      : input.valueAsNumber;
   }
 
   function update(): void {
-    const settings = readSettings();
+    const isAdvanced = advanced.checked;
     const language = getLanguage();
-    onSettingsChange(settings);
-    output.classList.add('is-empty');
-    output.textContent = translations[language].fillInputs;
-    detail.textContent = '';
-    const apertureInput = requireElement<HTMLInputElement>('#aperture');
-    const apertureInRange = isMeterApertureValid(settings.aperture);
-    apertureInput.setAttribute(
-      'aria-invalid',
-      String(apertureInput.value !== '' && !apertureInRange),
+    const t = translations[language];
+    const priority = balance.valueAsNumber / 100;
+    shadowCaption.inert = !isAdvanced;
+    advancedFields.inert = !isAdvanced;
+    highlights.iso.textContent = meter.iso.value;
+    highlights.aperture.textContent = meter.aperture.value || '—';
+    meterFields.setAttribute(
+      'aria-labelledby',
+      isAdvanced ? 'shadow-label' : 'meter-title',
     );
-    if (!apertureInRange) {
-      if (apertureInput.value !== '')
-        detail.textContent = translations[language].apertureRange;
+    output.htmlFor.value = (isAdvanced ? [...savedInputs, balance] : baseInputs)
+      .map((input) => input.id)
+      .join(' ');
+    const percent = new Intl.NumberFormat(language, { style: 'percent' });
+    balance.setAttribute(
+      'aria-valuetext',
+      `${t.shadows} ${percent.format(1 - priority)} · ${t.highlights} ${percent.format(priority)}`,
+    );
+
+    const evaluation = evaluateExposure(
+      readNumber(pinhole),
+      readNumber(meter.aperture),
+      Number(meter.iso.value),
+      Number(meter.shutter.value),
+      isAdvanced
+        ? { shutter: Number(highlights.shutter.value), priority }
+        : undefined,
+    );
+    meter.aperture.setAttribute(
+      'aria-invalid',
+      String(evaluation.status === 'apertureRange'),
+    );
+
+    detail.textContent = '';
+    onSettingsChange({
+      pinhole: Number(pinhole.value),
+      aperture: Number(meter.aperture.value),
+      iso: Number(meter.iso.value),
+      shutter: Number(meter.shutter.value),
+    });
+    output.classList.toggle('is-empty', evaluation.status !== 'ready');
+    if (evaluation.status !== 'ready') {
+      output.textContent = t.fillInputs;
+      if (evaluation.status !== 'fillInputs')
+        detail.textContent = t[evaluation.status];
       return;
     }
-    try {
-      const seconds = calculateExposure(settings);
-      const t = translations[language];
-      output.classList.remove('is-empty');
-      output.textContent = formatExposure(seconds, {
-        second: t.secondUnit,
-        minute: t.minuteUnit,
-        hour: t.hourUnit,
-        locale: language,
-      });
-      detail.textContent = `${new Intl.NumberFormat(language, { maximumSignificantDigits: 6 }).format(seconds)} ${t.seconds} · ISO ${PAPER_ISO} · f/${settings.pinhole}`;
-    } catch (error) {
-      if (!(error instanceof RangeError)) throw error;
-      if (
-        inputIds.every(
-          (id) =>
-            requireElement<HTMLInputElement | HTMLSelectElement>(`#${id}`)
-              .value !== '',
-        )
-      ) {
-        detail.textContent = Object.values(settings).some(
-          (value) => !Number.isFinite(value) || value <= 0,
-        )
-          ? translations[language].invalid
-          : translations[language].range;
-      }
-    }
+
+    const { seconds } = evaluation;
+    output.textContent = formatExposure(seconds, {
+      second: t.secondUnit,
+      minute: t.minuteUnit,
+      hour: t.hourUnit,
+      locale: language,
+    });
+    detail.textContent = `${new Intl.NumberFormat(language, { maximumSignificantDigits: 6 }).format(seconds)} ${t.seconds} · ISO ${PAPER_ISO} · f/${pinhole.valueAsNumber}`;
   }
 
-  function handleInput(): void {
+  function handleInput(event: Event): void {
     update();
-    saveInputs();
+    if (event.target !== balance) saveInputs();
   }
 
-  for (const id of ['pinhole', 'aperture']) {
-    bindNumericInput(requireElement<HTMLInputElement>(`#${id}`));
+  bindNumericInput(pinhole);
+
+  const sharedDialog = requireElement<HTMLDialogElement>(
+    '#shared-meter-dialog',
+  );
+  const closeShared = requireElement<HTMLButtonElement>('#close-shared-meter');
+  const sharedTriggers = [
+    requireElement<HTMLButtonElement>('#highlights-iso'),
+    requireElement<HTMLButtonElement>('#highlights-aperture'),
+  ];
+  let sharedTrigger = sharedTriggers[0];
+  for (const trigger of sharedTriggers) {
+    trigger.addEventListener('click', () => {
+      sharedTrigger = trigger;
+      sharedDialog.showModal();
+    });
   }
+  function dismissSharedDialog(): void {
+    void closeDialog(sharedDialog, sharedTrigger);
+  }
+  closeShared.addEventListener('click', dismissSharedDialog);
+  bindDialogBackdrop(sharedDialog, dismissSharedDialog);
+  sharedDialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    dismissSharedDialog();
+  });
 
   form.addEventListener('input', handleInput);
-  form.addEventListener('change', handleInput);
+  form.addEventListener('change', (event) => {
+    if (event.target === balance) saveInputs();
+    else handleInput(event);
+  });
   form.addEventListener('submit', (event) => event.preventDefault());
   restoreInputs();
   return { update };

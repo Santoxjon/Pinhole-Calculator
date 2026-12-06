@@ -1,5 +1,6 @@
 import { requireElement } from './dom';
 import { METER_APERTURE_MIN, METER_APERTURE_MAX } from '../domain/exposure';
+import { bindNumericInput } from './numeric-input';
 
 type MeterKey = 'iso' | 'aperture' | 'shutter';
 const fields: {
@@ -37,9 +38,10 @@ const fields: {
   },
 ];
 
-export function renderMeterFields(): void {
-  const container = requireElement<HTMLDivElement>('#meter-fields');
+function renderFields(containerId: string, prefix = '', shared = false): void {
+  const container = requireElement<HTMLDivElement>(`#${containerId}`);
   for (const field of fields) {
+    const id = prefix + field.key;
     const label = (value: number) =>
       field.key === 'aperture'
         ? `f/${value}`
@@ -47,12 +49,34 @@ export function renderMeterFields(): void {
           ? `${value < 1 ? `1/${Math.round(1 / value)}` : value}`
           : String(value);
     const control =
-      field.key === 'aperture'
-        ? `<div class="aperture-input"><input class="input" id="aperture" name="aperture" type="number" inputmode="decimal" min="${METER_APERTURE_MIN}" max="${METER_APERTURE_MAX}" step="any" placeholder="${field.initial}" required /></div>`
-        : `<div class="select is-fullwidth is-medium"><select id="${field.key}" name="${field.key}">${field.values.map((value) => `<option value="${value}" ${value === field.initial ? 'selected' : ''}>${label(value)}</option>`).join('')}</select></div>`;
+      shared && field.key !== 'shutter'
+        ? `<div class="aperture-input"><button type="button" class="input shared-meter-setting" id="${id}" aria-haspopup="dialog" aria-controls="shared-meter-dialog" aria-labelledby="highlight-label ${id}-label ${id}-value"><span id="${id}-value"></span></button></div>`
+        : field.key === 'aperture'
+          ? `<div class="aperture-input"><input class="input" id="${id}" name="${id}" type="number" inputmode="decimal" min="${METER_APERTURE_MIN}" max="${METER_APERTURE_MAX}" step="any" placeholder="${field.initial}" required /></div>`
+          : `<div class="select is-fullwidth is-medium"><select id="${id}" name="${id}">${field.values.map((value) => `<option value="${value}" ${value === field.initial ? 'selected' : ''}>${label(value)}</option>`).join('')}</select></div>`;
     container.insertAdjacentHTML(
       'beforeend',
-      `<div class="field"><label class="label" for="${field.key}">${field.key === 'shutter' ? '<span class="shutter-label-full" data-i18n="shutter">Shutter speed</span><span class="shutter-label-short" data-i18n="shutterShort">s. speed</span>' : `<span data-i18n="${field.key}">${field.label}</span>`}</label>${control}</div>`,
+      `<div class="field"><label class="label" id="${id}-label" for="${id}">${field.key === 'shutter' ? '<span class="shutter-label-full" data-i18n="shutter">Shutter speed</span><span class="shutter-label-short" data-i18n="shutterShort">s. speed</span>' : `<span data-i18n="${field.key}">${field.label}</span>`}</label>${control}</div>`,
     );
   }
+}
+
+export function renderMeterFields() {
+  renderFields('meter-fields');
+  const aperture = requireElement<HTMLInputElement>('#aperture');
+  bindNumericInput(aperture);
+  return {
+    aperture,
+    iso: requireElement<HTMLSelectElement>('#iso'),
+    shutter: requireElement<HTMLSelectElement>('#shutter'),
+  };
+}
+
+export function renderHighlightFields() {
+  renderFields('highlight-fields', 'highlights-', true);
+  return {
+    iso: requireElement('#highlights-iso-value'),
+    aperture: requireElement('#highlights-aperture-value'),
+    shutter: requireElement<HTMLSelectElement>('#highlights-shutter'),
+  };
 }

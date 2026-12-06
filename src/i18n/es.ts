@@ -15,6 +15,15 @@ export const es: Translation = {
   backButton: 'Volver',
   continueButton: 'Continuar',
   meter: 'Lectura del fotómetro',
+  advanced: 'Avanzado',
+  shadows: 'Sombras',
+  highlights: 'Luces',
+  balance: 'Prioridad de exposición',
+  sharedMeterTitle: 'ISO y diafragma compartidos',
+  sharedMeterDescription:
+    'En modo Avanzado, ambas lecturas usan el mismo ISO y diafragma para que solo varíe la velocidad entre sombras y luces. Cambia el ISO y el diafragma en Sombras para actualizar las dos lecturas.',
+  readingOrder:
+    'La lectura de las luces debe dar una exposición más corta que la de las sombras. Revisa ambas lecturas.',
   description:
     'Introduce los ajustes que dan una exposición correcta en tu fotómetro o cámara. Por ejemplo: ISO 100, f/16, 1/60.',
   iso: 'ISO',
@@ -42,7 +51,7 @@ export const es: Translation = {
   hourUnit: 'h',
   fillInputs: 'Rellena los campos para obtener el tiempo de exposición.',
   apertureRange: 'Introduce una apertura del fotómetro entre 1 y 32.',
-  invalid: 'Introduce un número positivo en cada ajuste.',
+  pinholeRange: 'Introduce un número positivo en cada ajuste.',
   range: 'Estos ajustes superan el rango de cálculo.',
   changeLanguage: 'Cambiar idioma',
   chooseLanguage: 'Elige tu idioma',

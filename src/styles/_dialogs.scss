@@ -1,6 +1,7 @@
 #language-dialog,
 #pinhole-dialog,
-#formula-dialog {
+#formula-dialog,
+#shared-meter-dialog {
   margin: auto;
   width: min(400px, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
@@ -78,8 +79,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(#language-dialog, #formula-dialog, #pinhole-dialog)[open],
-  :is(#language-dialog, #formula-dialog, #pinhole-dialog)[open]::backdrop {
+  :is(
+    #language-dialog,
+    #formula-dialog,
+    #pinhole-dialog,
+    #shared-meter-dialog
+  )[open],
+  :is(
+      #language-dialog,
+      #formula-dialog,
+      #pinhole-dialog,
+      #shared-meter-dialog
+    )[open]::backdrop {
     animation: none;
   }
 }
@@ -174,7 +185,8 @@
     }
   }
 }
-#close-formula {
+#close-formula,
+#close-shared-meter {
   margin-top: 1.25rem;
   width: 100%;
 }

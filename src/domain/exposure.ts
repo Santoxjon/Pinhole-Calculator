@@ -18,6 +18,77 @@ export interface ExposureSettings {
   shutter: number;
 }
 
+export interface AdvancedExposure {
+  shadows: number;
+  highlights: number;
+  balance: number;
+  seconds: number;
+}
+
+export function calculateAdvancedExposure(
+  shadows: number,
+  highlights: number,
+  balance: number,
+): AdvancedExposure {
+  // Blend in stops so the midpoint is equally far from both readings in EV.
+  const seconds =
+    balance === 0 || shadows === highlights
+      ? shadows
+      : balance === 1
+        ? highlights
+        : 2 **
+          (Math.log2(shadows) * (1 - balance) +
+            Math.log2(highlights) * balance);
+  return { shadows, highlights, balance, seconds };
+}
+
+export type ExposureEvaluation =
+  | { status: 'ready'; seconds: number; advanced?: AdvancedExposure }
+  | {
+      status:
+        | 'fillInputs'
+        | 'pinholeRange'
+        | 'apertureRange'
+        | 'readingOrder'
+        | 'range';
+    };
+
+export function evaluateExposure(
+  pinhole: number | undefined,
+  aperture: number | undefined,
+  iso: number,
+  shutter: number,
+  highlights?: { shutter: number; priority: number },
+): ExposureEvaluation {
+  if (pinhole !== undefined && (!Number.isFinite(pinhole) || pinhole <= 0))
+    return { status: 'pinholeRange' };
+  if (aperture !== undefined && !isMeterApertureValid(aperture))
+    return { status: 'apertureRange' };
+  if (pinhole === undefined || aperture === undefined)
+    return { status: 'fillInputs' };
+  if (highlights && highlights.shutter > shutter)
+    return { status: 'readingOrder' };
+
+  try {
+    const settings = { pinhole, aperture, iso, shutter };
+    const seconds = calculateExposure(settings);
+    if (!highlights) return { status: 'ready', seconds };
+    const highlightSeconds = calculateExposure({
+      ...settings,
+      shutter: highlights.shutter,
+    });
+    const advanced = calculateAdvancedExposure(
+      seconds,
+      highlightSeconds,
+      highlights.priority,
+    );
+    return { status: 'ready', seconds: advanced.seconds, advanced };
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return { status: 'range' };
+  }
+}
+
 export function calculateExposure(settings: ExposureSettings): number {
   if (
     Object.values(settings).some(

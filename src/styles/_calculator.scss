@@ -71,6 +71,33 @@ body {
 .section-heading .title {
   margin: 0;
 }
+.meter-section .section-heading {
+  margin-bottom: 0.75rem;
+}
+.meter-reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 260ms ease-in-out,
+    opacity 200ms ease-in-out;
+
+  &[inert] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  > div {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meter-reveal {
+    transition: none;
+  }
+}
 .box .title,
 .label {
   color: #392b27;
@@ -94,12 +121,134 @@ body {
 }
 .meter-description {
   font-size: 0.875rem;
-  margin: -0.5rem 0 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.advanced-toggle {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  input {
+    appearance: none;
+    display: grid;
+    align-items: center;
+    width: 2rem;
+    height: 1.15rem;
+    padding: 2px;
+    border: 1px solid #756052;
+    border-radius: 1rem;
+    background: #fff8e9;
+    cursor: inherit;
+
+    &::before {
+      content: '';
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      background: #756052;
+    }
+
+    &:checked {
+      border-color: #b43d35;
+      background: #b43d35;
+    }
+
+    &:checked::before {
+      justify-self: end;
+      background: #fff8e9;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #b43d35;
+      outline-offset: 3px;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .advanced-toggle input {
+    appearance: auto;
+  }
+}
+.meter-reference-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+#shadow-label {
+  padding-top: 0.5rem;
+}
+#highlight-label {
+  padding-top: 1.1rem;
+}
+.exposure-balance {
+  margin-top: 1.25rem;
+
+  input {
+    display: block;
+    width: 100%;
+    min-height: 32px;
+    margin: 0;
+    accent-color: #b43d35;
+
+    @media (forced-colors: none) {
+      appearance: none;
+      background: transparent;
+      border-radius: 0.5rem;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid #b43d35;
+        outline-offset: 2px;
+      }
+
+      @each $track in '::-webkit-slider-runnable-track', '::-moz-range-track' {
+        &#{$track} {
+          width: 100%;
+          height: 0.5rem;
+          border: 0;
+          border-radius: 0.5rem;
+          background: linear-gradient(to right, #63312b, #b43d35);
+        }
+      }
+
+      &::-moz-range-progress {
+        background: transparent;
+        border: 0;
+      }
+
+      @each $thumb in '::-webkit-slider-thumb', '::-moz-range-thumb' {
+        &#{$thumb} {
+          appearance: none;
+          box-sizing: border-box;
+          width: 1.125rem;
+          height: 1.125rem;
+          border: 2px solid #63312b;
+          border-radius: 50%;
+          background: #fff8e9;
+        }
+      }
+
+      &::-webkit-slider-thumb {
+        margin-top: -0.3125rem;
+      }
+    }
+  }
+
+  .slider-limits {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: #756052;
+    font-size: 0.8rem;
+  }
 }
 .field:not(:last-child) {
   margin-bottom: 1.1rem;
 }
-#meter-fields {
+.meter-fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(0.75rem, 3vw, 1.25rem);
@@ -154,16 +303,16 @@ body {
   }
 }
 @media (max-width: 380px) {
-  #meter-fields .aperture-input {
+  .meter-fields .aperture-input {
     font-size: 1rem;
   }
-  #meter-fields .select {
+  .meter-fields .select {
     font-size: 1rem;
   }
-  #meter-fields .select select {
+  .meter-fields .select select {
     padding-inline: 0.25rem;
   }
-  #meter-fields .select::after {
+  .meter-fields .select::after {
     display: none;
   }
 }
@@ -173,6 +322,15 @@ body {
   color: #392b27;
   border-color: #c9b399;
   border-radius: 8px;
+}
+.shared-meter-setting {
+  justify-content: center;
+  cursor: help;
+
+  &:focus-visible {
+    outline: 2px solid #b43d35;
+    outline-offset: 2px;
+  }
 }
 input[type='number'] {
   appearance: textfield;
@@ -184,7 +342,7 @@ input[type='number'] {
     margin: 0;
   }
 }
-.input:focus,
+.input:focus:not(.shared-meter-setting),
 .select select:focus {
   border-color: #b43d35;
   box-shadow: none;

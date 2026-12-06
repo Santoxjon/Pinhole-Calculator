@@ -16,6 +16,15 @@ export const eu: Translation = {
   backButton: 'Itzuli',
   continueButton: 'Jarraitu',
   meter: 'Fotometroaren irakurketa',
+  advanced: 'Aurreratua',
+  shadows: 'Itzalak',
+  highlights: 'Argiak',
+  balance: 'Esposizioaren lehentasuna',
+  sharedMeterTitle: 'ISO eta diafragma partekatuak',
+  sharedMeterDescription:
+    'Modu aurreratuan, bi irakurketek ISO eta diafragma bera erabiltzen dute, itzalen eta argien artean obturazio-abiadura bakarrik alda dadin. Bi irakurketak eguneratzeko, aldatu ISOa eta diafragma Itzalak atalean.',
+  readingOrder:
+    'Argien irakurketak itzalenak baino esposizio laburragoa eman behar du. Egiaztatu bi irakurketak.',
   description:
     'Adierazi itzazu zure fotometro edo kameran ageri diren ezarpenak. Adibidez: ISO 100, f/16, 1/60.',
   iso: 'ISO',
@@ -43,7 +52,7 @@ export const eu: Translation = {
   hourUnit: 'h',
   fillInputs: 'Bete eremuak esposizio-denbora kalkulatzeko.',
   apertureRange: 'Diafragmaren f zenbakiak 1 eta 32 artean egon behar du.',
-  invalid: 'Sartu zenbaki positibo bat ezarpen bakoitzean.',
+  pinholeRange: 'Sartu zenbaki positibo bat ezarpen bakoitzean.',
   range: 'Ezarpen hauek kalkulu-tartea gainditzen dute.',
   changeLanguage: 'Hizkuntza aldatu',
   chooseLanguage: 'Aukeratu zure hizkuntza',

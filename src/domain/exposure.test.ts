@@ -1,10 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  calculateAdvancedExposure,
   calculateExposure,
   formatExposure,
   isMeterApertureValid,
 } from './exposure.ts';
+
+test('advanced exposure moves from the shadow time to the highlight time in stops', () => {
+  const at = (balance: number) =>
+    calculateAdvancedExposure(64, 4, balance).seconds;
+  assert.deepEqual([0, 0.25, 0.5, 0.75, 1].map(at), [64, 32, 16, 8, 4]);
+  assert.equal(calculateAdvancedExposure(1 / 3, 1 / 3, 0.5).seconds, 1 / 3);
+});
 
 test('converts the agreed meter reading to ISO 6 at f/180', () => {
   assert.equal(

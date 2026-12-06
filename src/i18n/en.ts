@@ -13,6 +13,15 @@ export const en = {
   backButton: 'Back',
   continueButton: 'Continue',
   meter: 'Your light-meter reading',
+  advanced: 'Advanced',
+  shadows: 'Shadows',
+  highlights: 'Highlights',
+  balance: 'Exposure priority',
+  sharedMeterTitle: 'Shared ISO and aperture',
+  sharedMeterDescription:
+    'In advanced mode, both readings use the same ISO and aperture so that only shutter speed varies between shadows and highlights. Change ISO and aperture under Shadows to update both readings.',
+  readingOrder:
+    'The highlights reading should give a shorter exposure than the shadows reading. Check both readings.',
   description:
     'Use the settings that give a correct exposure on your meter or digital camera.',
   iso: 'ISO',
@@ -40,7 +49,7 @@ export const en = {
   hourUnit: 'hr',
   fillInputs: 'Fill in the inputs to get the exposure time.',
   apertureRange: 'Enter a meter aperture between 1 and 32.',
-  invalid: 'Enter a positive number for every setting.',
+  pinholeRange: 'Enter a positive number for every setting.',
   range: 'These settings exceed the calculation range.',
   changeLanguage: 'Change language',
   chooseLanguage: 'Choose your language',
