@@ -1,3 +1,5 @@
+@use './palette';
+
 #language-dialog,
 #pinhole-dialog,
 #formula-dialog,
@@ -7,10 +9,10 @@
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
   padding: 1.5rem;
-  border: 1px solid #dfccb2;
+  border: 1px solid palette.$panel-border;
   border-radius: 16px;
-  background: #fff8e9;
-  color: #392b27;
+  background: palette.$surface;
+  color: palette.$ink;
 
   &::backdrop {
     background: #392b2780;
@@ -18,11 +20,11 @@
     -webkit-backdrop-filter: blur(3px);
   }
   .title {
-    color: #b43d35;
+    color: palette.$primary;
     margin-bottom: 0.75rem;
   }
   p {
-    color: #756052;
+    color: palette.$muted;
     font-size: 0.9rem;
   }
 
@@ -116,18 +118,18 @@
     overscroll-behavior: contain;
     padding: 0.75rem 1.5rem;
     scrollbar-width: thin;
-    scrollbar-color: #bd9374 #fff8e9;
+    scrollbar-color: #bd9374 palette.$surface;
 
     &::-webkit-scrollbar {
       width: 8px;
     }
     &::-webkit-scrollbar-track {
-      background: #fff8e9;
+      background: palette.$surface;
       border-radius: 999px;
     }
     &::-webkit-scrollbar-thumb {
       background: #bd9374;
-      border: 2px solid #fff8e9;
+      border: 2px solid palette.$surface;
       border-radius: 999px;
     }
     &::-webkit-scrollbar-thumb:hover {
@@ -187,8 +189,8 @@
     -webkit-touch-callout: none;
     padding: 1rem;
     border-radius: 8px;
-    background: #f5ecd9;
-    color: #8e302a;
+    background: palette.$page;
+    color: palette.$accent-dark;
     overflow-x: auto;
     font-weight: 400;
     line-height: 1.7;
@@ -216,11 +218,11 @@
   font-size: 1.125rem;
 
   &[aria-pressed='true'] {
-    border-color: #b43d35;
+    border-color: palette.$primary;
   }
   &:focus-visible {
     outline: none;
-    background: #f3d0c2;
+    background: palette.$accent-tint;
   }
 }
 #close-language {
@@ -230,7 +232,7 @@
 
 .pinhole-help {
   display: inline;
-  color: #8e302a;
+  color: palette.$accent-dark;
   text-decoration: underline;
   text-underline-offset: 3px;
   background: none;
@@ -254,7 +256,7 @@
   }
   input[type='range'] {
     width: 100%;
-    accent-color: #8e302a;
+    accent-color: palette.$accent-dark;
   }
   .slider-limits {
     display: flex;
@@ -267,26 +269,26 @@
   #pinhole-result {
     display: block;
     margin-top: 1.5rem;
-    color: #8e302a;
+    color: palette.$accent-dark;
     font-size: 2rem;
     font-weight: 600;
   }
   #pinhole-continue {
     width: 100%;
     margin: 1.25rem 0 0.75rem;
-    background: #b43d35;
-    border-color: #b43d35;
-    color: #fff8e9;
+    background: palette.$primary;
+    border-color: palette.$primary;
+    color: palette.$surface;
 
     &:hover:not(:disabled) {
-      background: #8e302a;
-      border-color: #8e302a;
+      background: palette.$accent-dark;
+      border-color: palette.$accent-dark;
     }
   }
   #close-pinhole {
     width: 100%;
-    border-color: #b43d35;
-    color: #b43d35;
+    border-color: palette.$primary;
+    color: palette.$primary;
   }
   #pinhole-continue:disabled {
     opacity: 0.5;
