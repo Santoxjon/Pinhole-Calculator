@@ -16,6 +16,17 @@ export const eu: Translation = {
   backButton: 'Itzuli',
   continueButton: 'Jarraitu',
   meter: 'Fotometroaren irakurketa',
+  advanced: 'Aurreratua',
+  shadows: 'Itzalak',
+  highlights: 'Argiak',
+  balance: 'Esposizioaren lehentasuna',
+  sharedMeterTitle: 'ISO eta diafragma partekatuak',
+  sharedMeterDescription:
+    'Modu aurreratuan, bi irakurketek ISO eta diafragma bera erabiltzen dute, itzalen eta argien artean obturazio-abiadura bakarrik alda dadin. Bi irakurketak eguneratzeko, aldatu ISOa eta diafragma Itzalak atalean.',
+  readingOrder:
+    'Argien irakurketak itzalenak baino esposizio laburragoa eman behar du. Egiaztatu bi irakurketak.',
+  formulaAdvanced:
+    'Modu aurreratuan, irakurketa bakoitzaren esposizio-denbora kalkulatzen dugu eta biak esposizio-pausoen arabera batzen ditugu. Erdiko puntua bietatik EV distantzia berera dago.',
   description:
     'Adierazi itzazu zure fotometro edo kameran ageri diren ezarpenak. Adibidez: ISO 100, f/16, 1/60.',
   iso: 'ISO',
@@ -23,7 +34,8 @@ export const eu: Translation = {
   shutter: 'Abiadura',
   shutterShort: 'Abiadura',
   result: 'ESPOSIZIO-DENBORA',
-  formulaTitle: 'Nola kalkulatzen da esposizioa?',
+  formulaTitle: 'Esposizioa kalkulatu',
+  formulaAdvancedTitle: 'Esposizioak batu',
   formulaIntro:
     'Fotometroaren irakurketa zure kamera estenopeikorako esposizio baliokide bihurtzen dugu, ISO 6 papera erabiliz.',
   formulaLegendTime: 'esposizio-denbora',
@@ -32,7 +44,6 @@ export const eu: Translation = {
   formulaLegendMeterAperture: 'f neurtutakoa',
   formulaLegendMeterIso: 'ISO neurtutakoa',
   formulaLegendPaperIso: 'ISO 6 papera',
-  formulaExampleIntro: 'Zure ezarpenekin:',
   formulaEquation:
     'Denbora = neurtutako denbora × (estenopeikaren f zenbakia ÷ neurtutako f zenbakia)² × (neurtutako ISOa ÷ 6)',
   formulaExplanation:
@@ -43,7 +54,7 @@ export const eu: Translation = {
   hourUnit: 'h',
   fillInputs: 'Bete eremuak esposizio-denbora kalkulatzeko.',
   apertureRange: 'Diafragmaren f zenbakiak 1 eta 32 artean egon behar du.',
-  invalid: 'Sartu zenbaki positibo bat ezarpen bakoitzean.',
+  pinholeRange: 'Sartu gutxienez 0,01eko f zenbakia.',
   range: 'Ezarpen hauek kalkulu-tartea gainditzen dute.',
   changeLanguage: 'Hizkuntza aldatu',
   chooseLanguage: 'Aukeratu zure hizkuntza',

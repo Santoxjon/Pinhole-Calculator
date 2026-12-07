@@ -1,9 +1,9 @@
 import { translations, type Language } from '../i18n';
-import type { ExposureSettings } from '../domain/exposure';
+import type { ExposureEvaluation } from '../domain/exposure';
 import { requireElement } from '../ui/dom';
 import { bindDialogBackdrop, closeDialog } from '../ui/dialog';
 import {
-  buildExample,
+  buildAdvancedExample,
   GENERAL_MATHML,
   GENERAL_TEX,
   type FormulaContent,
@@ -14,16 +14,26 @@ import { loadMathJax } from './mathjax';
 export function createFormulaDialog() {
   const dialog = requireElement<HTMLDialogElement>('#formula-dialog');
   const trigger = requireElement<HTMLButtonElement>('#formula-help');
+  const title = requireElement<HTMLHeadingElement>('#formula-title');
+  const basic = requireElement<HTMLDivElement>('#formula-basic');
   const equation = requireElement<HTMLElement>('#formula-equation');
   const example = requireElement<HTMLElement>('#formula-example');
-  const intro = requireElement<HTMLElement>('#formula-example-intro');
+  const incomplete = requireElement<HTMLElement>('#formula-incomplete');
+  const referenceTimes = requireElement<HTMLElement>(
+    '#formula-reference-times',
+  );
+  const shadowTime = requireElement('#formula-shadow-time');
+  const highlightTime = requireElement('#formula-highlight-time');
+  const advancedExplanation = requireElement<HTMLElement>('#formula-advanced');
   let lastKey = '';
   let revision = 0;
   let pendingEnhancement: (() => void) | undefined;
+  let enhanceCurrent: (() => Promise<void>) | undefined;
 
   trigger.addEventListener('click', () => {
     dialog.showModal();
-    requireElement<HTMLElement>('#formula-title').focus();
+    title.focus();
+    void enhanceCurrent?.();
   });
   requireElement('#close-formula').addEventListener('click', () => {
     void closeDialog(dialog, trigger);
@@ -41,52 +51,67 @@ export function createFormulaDialog() {
     pendingEnhancement = undefined;
   });
 
-  async function render(
-    language: Language,
-    settings: ExposureSettings,
-  ): Promise<void> {
-    const key = JSON.stringify([language, settings]);
+  function render(language: Language, evaluation?: ExposureEvaluation): void {
+    const key = JSON.stringify([language, evaluation]);
     if (key === lastKey) return;
     lastKey = key;
     const current = ++revision;
     pendingEnhancement = undefined;
+    enhanceCurrent = undefined;
     const t = translations[language];
-    equation.replaceChildren(nativeFormula(GENERAL_MATHML, t.formulaEquation));
-    let content: FormulaContent | undefined;
-    try {
-      content = buildExample(language, settings);
-    } catch (error) {
-      if (!(error instanceof RangeError)) throw error;
-    }
-    intro.textContent = content ? t.formulaExampleIntro : t.fillInputs;
-    example.hidden = !content;
-    example.replaceChildren(
-      ...(content ? [nativeFormula(content.mathml, content.label)] : []),
-    );
-
-    try {
-      const math = await loadMathJax();
-      if (current !== revision) return;
-      const formulaNode = await math.tex2svgPromise(GENERAL_TEX, {
-        display: true,
-      });
-      if (current !== revision) return;
-      const exampleNode = content
-        ? await math.tex2svgPromise(content.tex, { display: true })
+    const isAdvanced = evaluation !== undefined;
+    title.textContent = isAdvanced ? t.formulaAdvancedTitle : t.formulaTitle;
+    trigger.setAttribute('aria-label', title.textContent);
+    basic.hidden = isAdvanced;
+    advancedExplanation.hidden = !isAdvanced;
+    const problem =
+      evaluation && evaluation.status !== 'ready'
+        ? evaluation.status
         : undefined;
-      if (current !== revision) return;
-      const enhance = () => {
-        if (current !== revision) return;
-        replaceWithAccessibleSvg(equation, formulaNode, t.formulaEquation);
-        if (exampleNode && content)
-          replaceWithAccessibleSvg(example, exampleNode, content.label);
-      };
-      // Keep typography stable while the dialog is being read.
-      if (dialog.open) pendingEnhancement = enhance;
-      else enhance();
-    } catch {
-      /* Native MathML remains usable if the CDN is unavailable. */
+    incomplete.hidden = problem === undefined;
+    incomplete.textContent = problem ? t[problem] : '';
+    const advanced =
+      evaluation?.status === 'ready' ? evaluation.advanced : undefined;
+    const combined = advanced
+      ? buildAdvancedExample(language, advanced)
+      : undefined;
+    referenceTimes.hidden = !combined;
+    example.hidden = !combined;
+    if (combined) {
+      shadowTime.textContent = `${t.shadows} ${combined.shadows} ${t.secondUnit}`;
+      highlightTime.textContent = `${t.highlights} ${combined.highlights} ${t.secondUnit}`;
     }
+    const target = isAdvanced ? example : equation;
+    const content: FormulaContent | undefined = isAdvanced
+      ? combined
+      : { mathml: GENERAL_MATHML, tex: GENERAL_TEX, label: t.formulaEquation };
+    if (!content) return;
+    target.replaceChildren(nativeFormula(content.mathml, content.label));
+
+    let enhancing = false;
+    enhanceCurrent = async () => {
+      if (enhancing) return;
+      enhancing = true;
+      try {
+        const math = await loadMathJax();
+        if (current !== revision) return;
+        const svg = await math.tex2svgPromise(content.tex, {
+          display: true,
+        });
+        if (current !== revision) return;
+        const enhance = () => {
+          if (current !== revision) return;
+          replaceWithAccessibleSvg(target, svg, content.label);
+        };
+        // Keep typography stable while the dialog is being read.
+        if (dialog.open) pendingEnhancement = enhance;
+        else enhance();
+      } catch {
+        enhancing = false;
+        /* Native MathML remains usable if the CDN is unavailable. */
+      }
+    };
+    if (dialog.open) void enhanceCurrent();
   }
 
   return { render };

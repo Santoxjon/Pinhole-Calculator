@@ -91,7 +91,7 @@ jobs:
     env:
       PINHOLE_IMAGE: ${{ needs.publish.outputs.image }}
       PINHOLE_CONTAINER: ${{ github.ref_name == 'master' && 'pinhole' || 'pinhole-staging' }}
-      PINHOLE_PORT: ${{ github.ref_name == 'master' && '6000' || '6001' }}
+      PINHOLE_PORT: ${{ github.ref_name == 'master' && '7000' || '7001' }}
       NPM_NETWORK: ${{ vars.NPM_NETWORK }}
 
     steps:

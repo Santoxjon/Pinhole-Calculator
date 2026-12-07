@@ -41,11 +41,11 @@
               name="pinhole"
               type="number"
               inputmode="decimal"
-              min="0.01"
               step="any"
               placeholder="180"
               required
             />
+            <p id="camera-input-error" class="help input-error" hidden></p>
             <p class="help">
               <span data-i18n="cameraHelp"
                 >Enter the number on your camera, for example 180.</span
@@ -63,15 +63,79 @@
               </a>
             </p>
           </section>
-          <section class="box" aria-labelledby="meter-title">
-            <h2 id="meter-title" class="title is-5" data-i18n="meter">
-              Your light-meter reading
-            </h2>
+          <section class="box meter-section" aria-labelledby="meter-title">
+            <div class="section-heading">
+              <h2 id="meter-title" class="title is-5" data-i18n="meter">
+                Your light-meter reading
+              </h2>
+              <label class="advanced-toggle">
+                <input
+                  id="advanced"
+                  type="checkbox"
+                  role="switch"
+                  aria-controls="shadow-caption advanced-fields"
+                />
+                <span data-i18n="advanced">Advanced</span>
+              </label>
+            </div>
             <p class="meter-description" data-i18n="description">
               Use the settings that give a correct exposure on your meter or
               digital camera.
             </p>
-            <div id="meter-fields"></div>
+            <div id="shadow-caption" class="meter-reveal" inert>
+              <div>
+                <h3
+                  id="shadow-label"
+                  class="meter-reference-title"
+                  data-i18n="shadows"
+                >
+                  Shadows
+                </h3>
+              </div>
+            </div>
+            <div
+              id="meter-fields"
+              class="meter-fields"
+              role="group"
+              aria-labelledby="meter-title"
+            ></div>
+            <p id="meter-input-error" class="help input-error" hidden></p>
+            <div id="advanced-fields" class="meter-reveal" inert>
+              <div>
+                <h3
+                  id="highlight-label"
+                  class="meter-reference-title"
+                  data-i18n="highlights"
+                >
+                  Highlights
+                </h3>
+                <div
+                  id="highlight-fields"
+                  class="meter-fields"
+                  role="group"
+                  aria-labelledby="highlight-label"
+                ></div>
+                <div class="exposure-balance">
+                  <label
+                    class="label"
+                    for="exposure-balance"
+                    data-i18n="balance"
+                    >Exposure priority</label
+                  >
+                  <input
+                    id="exposure-balance"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="50"
+                  />
+                  <div class="slider-limits" aria-hidden="true">
+                    <span data-i18n="shadows">Shadows</span>
+                    <span data-i18n="highlights">Highlights</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </section>
         </form>
         <section class="result" aria-labelledby="result-title">
@@ -123,46 +187,50 @@
     </dialog>
     <dialog id="formula-dialog" aria-labelledby="formula-title">
       <div class="formula-dialog-content">
-        <h2
-          id="formula-title"
-          class="title is-5"
-          data-i18n="formulaTitle"
-          tabindex="-1"
-          autofocus
-        >
-          How the exposure is calculated
+        <h2 id="formula-title" class="title is-5" tabindex="-1" autofocus>
+          Calculate exposure
         </h2>
-        <p data-i18n="formulaIntro"></p>
-        <div id="formula-equation" class="formula-equation"></div>
-        <div class="formula-legend">
-          <div>
-            <span class="formula-symbol">t:</span>
-            <span data-i18n="formulaLegendTime"></span>
+        <div id="formula-basic">
+          <p data-i18n="formulaIntro"></p>
+          <div id="formula-equation" class="formula-equation"></div>
+          <div class="formula-legend">
+            <div>
+              <span class="formula-symbol">t:</span>
+              <span data-i18n="formulaLegendTime"></span>
+            </div>
+            <div>
+              <span class="formula-symbol">t<sub>m</sub>:</span>
+              <span data-i18n="formulaLegendMeterTime"></span>
+            </div>
+            <div>
+              <span class="formula-symbol">f<sub>e</sub>:</span>
+              <span data-i18n="formulaLegendPinhole"></span>
+            </div>
+            <div>
+              <span class="formula-symbol">f<sub>m</sub>:</span>
+              <span data-i18n="formulaLegendMeterAperture"></span>
+            </div>
+            <div>
+              <span class="formula-symbol">ISO<sub>m</sub>:</span>
+              <span data-i18n="formulaLegendMeterIso"></span>
+            </div>
+            <div
+              class="formula-paper-iso"
+              data-i18n="formulaLegendPaperIso"
+            ></div>
           </div>
-          <div>
-            <span class="formula-symbol">t<sub>m</sub>:</span>
-            <span data-i18n="formulaLegendMeterTime"></span>
-          </div>
-          <div>
-            <span class="formula-symbol">f<sub>e</sub>:</span>
-            <span data-i18n="formulaLegendPinhole"></span>
-          </div>
-          <div>
-            <span class="formula-symbol">f<sub>m</sub>:</span>
-            <span data-i18n="formulaLegendMeterAperture"></span>
-          </div>
-          <div>
-            <span class="formula-symbol">ISO<sub>m</sub>:</span>
-            <span data-i18n="formulaLegendMeterIso"></span>
-          </div>
-          <div
-            class="formula-paper-iso"
-            data-i18n="formulaLegendPaperIso"
-          ></div>
+          <p data-i18n="formulaExplanation"></p>
         </div>
-        <p data-i18n="formulaExplanation"></p>
-        <p id="formula-example-intro"></p>
-        <div id="formula-example" class="formula-equation"></div>
+        <p id="formula-advanced" data-i18n="formulaAdvanced" hidden></p>
+        <p id="formula-incomplete" hidden></p>
+        <p id="formula-reference-times" hidden>
+          <span class="formula-reference-times">
+            <span id="formula-shadow-time"></span>
+            <span>·</span>
+            <span id="formula-highlight-time"></span>
+          </span>
+        </p>
+        <div id="formula-example" class="formula-equation" hidden></div>
         <button
           id="close-formula"
           type="button"
@@ -215,6 +283,7 @@
             min="30"
             max="300"
             step="any"
+            value="50"
             required
             aria-describedby="pinhole-distance-help"
           />
@@ -252,6 +321,33 @@
           Back
         </button>
       </form>
+    </dialog>
+    <dialog
+      id="shared-meter-dialog"
+      aria-labelledby="shared-meter-title"
+      aria-describedby="shared-meter-description"
+    >
+      <h2
+        id="shared-meter-title"
+        class="title is-5"
+        data-i18n="sharedMeterTitle"
+      >
+        Shared ISO and aperture
+      </h2>
+      <p id="shared-meter-description" data-i18n="sharedMeterDescription">
+        In advanced mode, both readings use the same ISO and aperture so that
+        only shutter speed varies between shadows and highlights. Change ISO and
+        aperture under Shadows to update both readings.
+      </p>
+      <button
+        id="close-shared-meter"
+        type="button"
+        class="language-button"
+        data-i18n="close"
+        autofocus
+      >
+        Close
+      </button>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>

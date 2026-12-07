@@ -24,7 +24,10 @@ export function createPinholeDialog(getLanguage: () => Language) {
     diameter.setAttribute('aria-valuetext', `${format.format(d)} mm`);
     distance.setAttribute(
       'aria-invalid',
-      String(distance.value !== '' && !distance.validity.valid),
+      String(
+        (distance.value !== '' || distance.validity.badInput) &&
+          !distance.validity.valid,
+      ),
     );
     next.disabled = !valid;
     requireElement<HTMLElement>('#pinhole-result-section').hidden = !valid;
@@ -46,7 +49,6 @@ export function createPinholeDialog(getLanguage: () => Language) {
   });
   trigger.addEventListener('click', (event) => {
     event.preventDefault();
-    distance.value = '50';
     update();
     dialog.showModal();
     requireElement<HTMLElement>('#pinhole-title').focus();

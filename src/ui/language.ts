@@ -18,7 +18,6 @@ export function createLanguagePicker(onChange: (language: Language) => void) {
   const dialog = requireElement<HTMLDialogElement>('#language-dialog');
   const languageButton = requireElement<HTMLButtonElement>('#change-language');
   const closeButton = requireElement<HTMLButtonElement>('#close-language');
-  const formulaButton = requireElement<HTMLButtonElement>('#formula-help');
 
   function applyLanguage(): void {
     const t = translations[language];
@@ -47,7 +46,6 @@ export function createLanguagePicker(onChange: (language: Language) => void) {
     });
     languageButton.innerHTML = `<img src="${flagPaths[language]}" alt="" />`;
     languageButton.setAttribute('aria-label', t.changeLanguage);
-    formulaButton.setAttribute('aria-label', t.formulaTitle);
     document
       .querySelectorAll<HTMLButtonElement>('.language-option')
       .forEach((button) => {

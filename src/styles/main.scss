@@ -1,5 +1,7 @@
+@use './palette';
+
 @use 'bulma/sass/utilities' with (
-  $primary: #b43d35,
+  $primary: palette.$primary,
   $family-primary: 'Inter, system-ui, sans-serif'
 );
 @use 'bulma/sass/base';
