@@ -15,7 +15,8 @@ export const eu: Translation = {
   pinholeEquation: 'f zenbakia = papererainoko distantzia ÷ zuloaren diametroa',
   backButton: 'Itzuli',
   continueButton: 'Jarraitu',
-  meter: 'Fotometroaren irakurketa',
+  meter: 'Fotometro irakurketa',
+  easy: 'Erraza',
   advanced: 'Aurreratua',
   shadows: 'Itzalak',
   highlights: 'Argiak',
@@ -23,12 +24,15 @@ export const eu: Translation = {
   sharedMeterTitle: 'ISO eta diafragma partekatuak',
   sharedMeterDescription:
     'Modu aurreratuan, bi irakurketek ISO eta diafragma bera erabiltzen dute, itzalen eta argien artean obturazio-abiadura bakarrik alda dadin. Bi irakurketak eguneratzeko, aldatu ISOa eta diafragma Itzalak atalean.',
+  equalReadings:
+    'Modu aurreratuan, itzalen eta argien abiadurak desberdinak izan behar dira. Berdinak badira, erabili modu erraza.',
   readingOrder:
     'Argien irakurketak itzalenak baino esposizio laburragoa eman behar du. Egiaztatu bi irakurketak.',
   formulaAdvanced:
     'Modu aurreratuan, irakurketa bakoitzaren esposizio-denbora kalkulatzen dugu eta biak esposizio-pausoen arabera batzen ditugu. Erdiko puntua bietatik EV distantzia berera dago.',
   description:
-    'Adierazi itzazu zure fotometro edo kameran ageri diren ezarpenak. Adibidez: ISO 100, f/16, 1/60.',
+    'Adierazi itzazu zure fotometro edo kameran ageri diren ezarpenak.',
+  meterExample: 'Adibidez: ISO 100, f/16, 1/60.',
   iso: 'ISO',
   aperture: 'Irekidura f',
   shutter: 'Abiadura',
@@ -37,7 +41,7 @@ export const eu: Translation = {
   formulaTitle: 'Esposizioa kalkulatu',
   formulaAdvancedTitle: 'Esposizioak batu',
   formulaIntro:
-    'Fotometroaren irakurketa zure kamera estenopeikorako esposizio baliokide bihurtzen dugu, ISO 6 papera erabiliz.',
+    'Fotometroaren irakurketa zure kamera estenopeikarako esposizio baliokide bihurtzen dugu, ISO 6 papera erabiliz.',
   formulaLegendTime: 'esposizio-denbora',
   formulaLegendMeterTime: 'neurtutako denbora',
   formulaLegendPinhole: 'f estenopeika',
@@ -49,6 +53,8 @@ export const eu: Translation = {
   formulaExplanation:
     'Neurtutako denbora segundotan adierazten da: 1/60 balioak 1 ÷ 60 segundo esan nahi du. Irekiduren arteko erlazioa karratura berretzen da, argi kantitatea zuloaren azaleraren araberakoa delako. ISO balioen arteko erlazioak paperaren sentikortasun txikiagoa konpentsatzen du.',
   seconds: 'segundo',
+  shortExposureWarning:
+    'Esposizio-denbora ez da egokiena estenopeika bat erabiltzeko. Argi gehiegi dago. Zuloak argia jasotzen egon behar duen denbora oso motza da eta nekez mugituko zara hain azkar.',
   secondUnit: 's',
   minuteUnit: 'min',
   hourUnit: 'h',
@@ -59,6 +65,6 @@ export const eu: Translation = {
   changeLanguage: 'Hizkuntza aldatu',
   chooseLanguage: 'Aukeratu zure hizkuntza',
   close: 'Itxi',
-  meta: 'ISO 6 paperarekin argazki estenopeikoak egiteko esposizio-kalkulagailu erraza.',
+  meta: 'ISO 6 paperarekin argazki estenopeikak egiteko esposizio-kalkulagailu erraza.',
   footerAuthor: 'Jon Santosek egina',
 };

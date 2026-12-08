@@ -15,6 +15,7 @@ export const es: Translation = {
   backButton: 'Volver',
   continueButton: 'Continuar',
   meter: 'Lectura del fotómetro',
+  easy: 'Fácil',
   advanced: 'Avanzado',
   shadows: 'Sombras',
   highlights: 'Luces',
@@ -22,12 +23,15 @@ export const es: Translation = {
   sharedMeterTitle: 'ISO y diafragma compartidos',
   sharedMeterDescription:
     'En modo Avanzado, ambas lecturas usan el mismo ISO y diafragma para que solo varíe la velocidad entre sombras y luces. Cambia el ISO y el diafragma en Sombras para actualizar las dos lecturas.',
+  equalReadings:
+    'En modo Avanzado, las velocidades de sombras y luces deben ser distintas. Si son iguales, usa el modo Fácil.',
   readingOrder:
     'La lectura de las luces debe dar una exposición más corta que la de las sombras. Revisa ambas lecturas.',
   formulaAdvanced:
     'En modo avanzado, calculamos un tiempo para cada lectura y los combinamos por pasos de exposición. El punto medio queda a la misma distancia de ambos en EV.',
   description:
-    'Introduce los ajustes que dan una exposición correcta en tu fotómetro o cámara. Por ejemplo: ISO 100, f/16, 1/60.',
+    'Introduce los ajustes que dan una exposición correcta en tu fotómetro o cámara.',
+  meterExample: 'Por ejemplo: ISO 100, f/16, 1/60.',
   iso: 'ISO',
   aperture: 'Apertura f',
   shutter: 'Velocidad',
@@ -48,6 +52,8 @@ export const es: Translation = {
   formulaExplanation:
     'El tiempo medido se expresa en segundos: 1/60 significa 1 ÷ 60 segundos. La relación entre aperturas se eleva al cuadrado porque la cantidad de luz depende del área del orificio. La relación entre valores ISO compensa la menor sensibilidad del papel.',
   seconds: 'segundos',
+  shortExposureWarning:
+    'El tiempo de exposición no es óptimo para una cámara estenopeica. Hay demasiada luz. El orificio debe quedar abierto durante tan poco tiempo que te costará destaparlo y volver a taparlo lo bastante rápido.',
   secondUnit: 's',
   minuteUnit: 'min',
   hourUnit: 'h',

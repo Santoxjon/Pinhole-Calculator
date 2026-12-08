@@ -12,6 +12,11 @@
   </head>
   <body>
     <main class="section">
+      <div class="box viewport-warning" id="viewport-warning" tabindex="-1">
+        <p lang="eu">Zure pantaila txikiegia da aplikazio honetarako.</p>
+        <p lang="en">Your screen is too small for this app.</p>
+        <p lang="es">Tu pantalla es demasiado pequeña para esta aplicación.</p>
+      </div>
       <div class="calculator">
         <h1 class="calculator-title">
           <span data-i18n="title">Pinhole</span>
@@ -73,14 +78,28 @@
                   id="advanced"
                   type="checkbox"
                   role="switch"
-                  aria-controls="shadow-caption advanced-fields"
+                  aria-labelledby="advanced-toggle-label"
+                  aria-controls="shadow-caption advanced-fields balance-reveal"
                 />
-                <span data-i18n="advanced">Advanced</span>
+                <span class="mode-badge">
+                  <span class="mode-easy" data-i18n="easy">Easy</span>
+                  <span
+                    class="mode-advanced"
+                    id="advanced-toggle-label"
+                    data-i18n="advanced"
+                    >Advanced</span
+                  >
+                </span>
               </label>
             </div>
-            <p class="meter-description" data-i18n="description">
-              Use the settings that give a correct exposure on your meter or
-              digital camera.
+            <p class="meter-description">
+              <span data-i18n="description">
+                Use the settings that give a correct exposure on your meter or
+                digital camera.
+              </span>
+              <span class="meter-example" data-i18n="meterExample">
+                For example: ISO 100, f/16, 1/60.
+              </span>
             </p>
             <div id="shadow-caption" class="meter-reveal" inert>
               <div>
@@ -115,6 +134,10 @@
                   role="group"
                   aria-labelledby="highlight-label"
                 ></div>
+              </div>
+            </div>
+            <div id="balance-reveal" class="meter-reveal" inert>
+              <div>
                 <div class="exposure-balance">
                   <label
                     class="label"
@@ -128,6 +151,7 @@
                     min="0"
                     max="100"
                     value="50"
+                    disabled
                   />
                   <div class="slider-limits" aria-hidden="true">
                     <span data-i18n="shadows">Shadows</span>
@@ -148,6 +172,7 @@
               type="button"
               aria-haspopup="dialog"
               aria-controls="formula-dialog"
+              hidden
             >
               ?
             </button>
@@ -159,6 +184,7 @@
             aria-atomic="true"
           ></output>
           <p id="result-detail"></p>
+          <p id="result-warning" role="status"></p>
         </section>
       </div>
     </main>
@@ -226,7 +252,9 @@
         <p id="formula-reference-times" hidden>
           <span class="formula-reference-times">
             <span id="formula-shadow-time"></span>
-            <span>·</span>
+            <span class="formula-reference-separator" aria-hidden="true"
+              >·</span
+            >
             <span id="formula-highlight-time"></span>
           </span>
         </p>

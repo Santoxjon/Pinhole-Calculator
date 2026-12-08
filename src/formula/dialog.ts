@@ -25,10 +25,35 @@ export function createFormulaDialog() {
   const shadowTime = requireElement('#formula-shadow-time');
   const highlightTime = requireElement('#formula-highlight-time');
   const advancedExplanation = requireElement<HTMLElement>('#formula-advanced');
+  let lastReading:
+    { language: Language; evaluation?: ExposureEvaluation } | undefined;
   let lastKey = '';
   let revision = 0;
   let pendingEnhancement: (() => void) | undefined;
   let enhanceCurrent: (() => Promise<void>) | undefined;
+
+  const narrowFormula = window.matchMedia('(width < 420px)');
+  const formulaSize = new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries) {
+      const math = target.querySelector('math');
+      if (!math || !narrowFormula.matches || contentRect.width <= 0) continue;
+
+      math.style.removeProperty('--formula-zoom');
+      const availableWidth = contentRect.width - 2;
+      let zoom = 1;
+      let width = Number.parseFloat(getComputedStyle(math).width);
+      // Recheck because MathML can round glyph widths after scaling.
+      for (
+        let attempt = 0;
+        availableWidth > 0 && width > availableWidth && attempt < 4;
+        attempt++
+      ) {
+        zoom *= availableWidth / width;
+        math.style.setProperty('--formula-zoom', String(zoom));
+        width = Number.parseFloat(getComputedStyle(math).width) * zoom;
+      }
+    }
+  });
 
   trigger.addEventListener('click', () => {
     dialog.showModal();
@@ -50,16 +75,21 @@ export function createFormulaDialog() {
     pendingEnhancement?.();
     pendingEnhancement = undefined;
   });
+  narrowFormula.addEventListener('change', () => {
+    if (lastReading) render(lastReading.language, lastReading.evaluation);
+  });
 
   function render(language: Language, evaluation?: ExposureEvaluation): void {
-    const key = JSON.stringify([language, evaluation]);
+    lastReading = { language, evaluation };
+    const isAdvanced = evaluation !== undefined;
+    const compact = isAdvanced && narrowFormula.matches;
+    const key = JSON.stringify([language, evaluation, compact]);
     if (key === lastKey) return;
     lastKey = key;
     const current = ++revision;
     pendingEnhancement = undefined;
     enhanceCurrent = undefined;
     const t = translations[language];
-    const isAdvanced = evaluation !== undefined;
     title.textContent = isAdvanced ? t.formulaAdvancedTitle : t.formulaTitle;
     trigger.setAttribute('aria-label', title.textContent);
     basic.hidden = isAdvanced;
@@ -73,13 +103,14 @@ export function createFormulaDialog() {
     const advanced =
       evaluation?.status === 'ready' ? evaluation.advanced : undefined;
     const combined = advanced
-      ? buildAdvancedExample(language, advanced)
+      ? buildAdvancedExample(language, advanced, compact)
       : undefined;
     referenceTimes.hidden = !combined;
     example.hidden = !combined;
     if (combined) {
-      shadowTime.textContent = `${t.shadows} ${combined.shadows} ${t.secondUnit}`;
-      highlightTime.textContent = `${t.highlights} ${combined.highlights} ${t.secondUnit}`;
+      const unit = compact ? 's' : t.secondUnit;
+      shadowTime.textContent = `${t.shadows} ${combined.shadows} ${unit}`;
+      highlightTime.textContent = `${t.highlights} ${combined.highlights} ${unit}`;
     }
     const target = isAdvanced ? example : equation;
     const content: FormulaContent | undefined = isAdvanced
@@ -87,6 +118,8 @@ export function createFormulaDialog() {
       : { mathml: GENERAL_MATHML, tex: GENERAL_TEX, label: t.formulaEquation };
     if (!content) return;
     target.replaceChildren(nativeFormula(content.mathml, content.label));
+    formulaSize.unobserve(target);
+    formulaSize.observe(target);
 
     let enhancing = false;
     enhanceCurrent = async () => {
@@ -101,6 +134,7 @@ export function createFormulaDialog() {
         if (current !== revision) return;
         const enhance = () => {
           if (current !== revision) return;
+          formulaSize.unobserve(target);
           replaceWithAccessibleSvg(target, svg, content.label);
         };
         // Keep typography stable while the dialog is being read.

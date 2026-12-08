@@ -12,7 +12,8 @@ export const en = {
   pinholeEquation: 'f-number = distance to paper ÷ pinhole diameter',
   backButton: 'Back',
   continueButton: 'Continue',
-  meter: 'Your light-meter reading',
+  meter: 'Light-meter reading',
+  easy: 'Easy',
   advanced: 'Advanced',
   shadows: 'Shadows',
   highlights: 'Highlights',
@@ -20,12 +21,15 @@ export const en = {
   sharedMeterTitle: 'Shared ISO and aperture',
   sharedMeterDescription:
     'In advanced mode, both readings use the same ISO and aperture so that only shutter speed varies between shadows and highlights. Change ISO and aperture under Shadows to update both readings.',
+  equalReadings:
+    'Shutter speeds for shadows and highlights must differ in Advanced mode. Use Easy mode if they are the same.',
   readingOrder:
     'The highlights reading should give a shorter exposure than the shadows reading. Check both readings.',
   formulaAdvanced:
     'In advanced mode, we convert each reading to an exposure time and blend the two in exposure stops. The midpoint is halfway between them in EV.',
   description:
     'Use the settings that give a correct exposure on your meter or digital camera.',
+  meterExample: 'For example: ISO 100, f/16, 1/60.',
   iso: 'ISO',
   aperture: 'Aperture f',
   shutter: 'Shutter speed',
@@ -46,6 +50,8 @@ export const en = {
   formulaExplanation:
     'Use seconds for the metered time: 1/60 means 1 ÷ 60 seconds. The aperture ratio is squared because the amount of light depends on the area of the opening. The ISO ratio compensates for the lower sensitivity of the paper.',
   seconds: 'seconds',
+  shortExposureWarning:
+    'The exposure time is not ideal for a pinhole camera. There is too much light. The pinhole needs to be uncovered for such a short time that it will be difficult to uncover and cover it again quickly enough.',
   secondUnit: 'sec',
   minuteUnit: 'min',
   hourUnit: 'hr',

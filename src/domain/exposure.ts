@@ -71,6 +71,7 @@ export type ExposureEvaluation =
         | 'fillInputs'
         | 'pinholeRange'
         | 'apertureRange'
+        | 'equalReadings'
         | 'readingOrder'
         | 'range';
     };
@@ -79,8 +80,8 @@ export function evaluateExposure(
   pinhole: number | undefined,
   aperture: number | undefined,
   iso: number,
-  shutter: number,
-  highlights?: { shutter: number; priority: number },
+  shutter: number | undefined,
+  highlights?: { shutter: number | undefined; priority: number },
 ): ExposureEvaluation {
   if (
     pinhole !== undefined &&
@@ -89,18 +90,23 @@ export function evaluateExposure(
     return { status: 'pinholeRange' };
   if (aperture !== undefined && !isMeterApertureValid(aperture))
     return { status: 'apertureRange' };
+  const highlightShutter = highlights?.shutter;
+  if (shutter === undefined || (highlights && highlightShutter === undefined))
+    return { status: 'fillInputs' };
+  if (highlightShutter === shutter) return { status: 'equalReadings' };
   if (pinhole === undefined || aperture === undefined)
     return { status: 'fillInputs' };
-  if (highlights && highlights.shutter > shutter)
+  if (highlightShutter !== undefined && highlightShutter > shutter)
     return { status: 'readingOrder' };
 
   try {
     const settings = { pinhole, aperture, iso, shutter };
     const seconds = calculateExposure(settings);
-    if (!highlights) return { status: 'ready', seconds };
+    if (!highlights || highlightShutter === undefined)
+      return { status: 'ready', seconds };
     const highlightSeconds = calculateExposure({
       ...settings,
-      shutter: highlights.shutter,
+      shutter: highlightShutter,
     });
     const advanced = calculateAdvancedExposure(
       seconds,
@@ -131,17 +137,26 @@ export function calculateExposure(settings: ExposureSettings): number {
   return seconds;
 }
 
+export function roundExposureSeconds(seconds: number, locale: string) {
+  const subsecond = seconds < 1;
+  const value = new Intl.NumberFormat(locale, {
+    notation: subsecond ? 'scientific' : 'standard',
+    maximumFractionDigits: 0,
+    useGrouping: false,
+  }).format(seconds);
+  const rounded = subsecond
+    ? Number(seconds.toExponential(0))
+    : Math.round(seconds);
+  return { value, rounded, approximate: rounded !== seconds };
+}
+
 export function formatExposure(
   seconds: number,
   units = { second: 'sec', minute: 'min', hour: 'hr', locale: 'en' },
 ): string {
-  const number = (value: number) =>
-    new Intl.NumberFormat(units.locale, { maximumSignificantDigits: 3 }).format(
-      value,
-    );
-  if (seconds < 1) return `${number(seconds)} ${units.second}`;
-  const rounded = Math.round(seconds);
-  if (rounded < 60) return `${rounded} ${units.second}`;
+  if (seconds < 1) return `1/${Math.round(1 / seconds)} ${units.second}`;
+  const { value, rounded } = roundExposureSeconds(seconds, units.locale);
+  if (rounded < 60) return `${value} ${units.second}`;
   const hours = Math.floor(rounded / 3600);
   const minutes = Math.floor((rounded % 3600) / 60);
   return [
