@@ -182,8 +182,7 @@ export function createCalculator(
         ? t.shortExposureWarning
         : '';
     if (warning.textContent !== warningText) warning.textContent = warningText;
-    formulaHelp.hidden =
-      evaluation.status !== 'ready' && evaluation.status !== 'fillInputs';
+    formulaHelp.hidden = evaluation.status !== 'ready';
     onExposureChange(isAdvanced ? evaluation : undefined);
     output.classList.toggle('is-empty', evaluation.status !== 'ready');
     if (evaluation.status !== 'ready') {
