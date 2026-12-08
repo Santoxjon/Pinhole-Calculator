@@ -41,7 +41,7 @@ export const eu: Translation = {
   formulaTitle: 'Esposizioa kalkulatu',
   formulaAdvancedTitle: 'Esposizioak batu',
   formulaIntro:
-    'Fotometroaren irakurketa zure kamera estenopeikorako esposizio baliokide bihurtzen dugu, ISO 6 papera erabiliz.',
+    'Fotometroaren irakurketa zure kamera estenopeikarako esposizio baliokide bihurtzen dugu, ISO 6 papera erabiliz.',
   formulaLegendTime: 'esposizio-denbora',
   formulaLegendMeterTime: 'neurtutako denbora',
   formulaLegendPinhole: 'f estenopeika',

@@ -181,6 +181,27 @@
       justify-self: end;
     }
   }
+  @media (width < 420px) {
+    .formula-reference-times {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      width: auto;
+      gap: 0.25rem 0.5rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .formula-reference-separator {
+      display: none;
+    }
+
+    .formula-equation math {
+      width: max-content;
+      margin-inline: auto;
+      zoom: var(--formula-zoom, 1);
+    }
+  }
   .formula-equation {
     min-width: 0;
     text-align: center;

@@ -1,4 +1,8 @@
-import { PAPER_ISO, type AdvancedExposure } from '../domain/exposure.ts';
+import {
+  PAPER_ISO,
+  roundExposureSeconds,
+  type AdvancedExposure,
+} from '../domain/exposure.ts';
 import type { Language } from '../i18n/types.ts';
 
 export interface FormulaContent {
@@ -20,8 +24,14 @@ function formatNumber(language: Language): (value: number) => string {
 export function buildAdvancedExample(
   language: Language,
   exposure: AdvancedExposure,
+  compact = false,
 ) {
   const number = formatNumber(language);
+  const referenceTime = (value: number) => {
+    if (!compact) return number(value);
+    const rounded = roundExposureSeconds(value, language);
+    return rounded.approximate ? `~${rounded.value}` : rounded.value;
+  };
   const shadows = number(exposure.shadows);
   const highlights = number(exposure.highlights);
   const shadowPriority = 1 - exposure.balance;
@@ -29,8 +39,9 @@ export function buildAdvancedExample(
   const highlightWeight = number(exposure.balance);
   const shadowPower = number(exposure.shadows ** shadowPriority);
   const highlightPower = number(exposure.highlights ** exposure.balance);
-  const seconds = number(exposure.seconds);
-  const texNumber = (value: string) => value.replace(',', '{,}');
+  const seconds = roundExposureSeconds(exposure.seconds, language).value;
+  const texNumber = (value: string) =>
+    value.replace(',', '{,}').replace('E', '\\mathrm{E}');
   const label = [
     `t ≈ (${shadows})^(${shadowWeight}) × (${highlights})^(${highlightWeight})`,
     `t ≈ ${shadowPower} × ${highlightPower}`,
@@ -48,5 +59,11 @@ export function buildAdvancedExample(
     <mtr><mtd><mi>t</mi><mo>≈</mo><mn>${shadowPower}</mn><mo>×</mo><mn>${highlightPower}</mn></mtd></mtr>
     <mtr><mtd><mi mathvariant="bold-italic">t</mi><mo mathvariant="bold">≈</mo><mn mathvariant="bold">${seconds}</mn><mspace width="0.17em"/><mi mathvariant="bold">s</mi></mtd></mtr>
   </mtable>`;
-  return { shadows, highlights, label, tex, mathml };
+  return {
+    shadows: referenceTime(exposure.shadows),
+    highlights: referenceTime(exposure.highlights),
+    label,
+    tex,
+    mathml,
+  };
 }
