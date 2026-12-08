@@ -12,7 +12,8 @@ export const en = {
   pinholeEquation: 'f-number = distance to paper ÷ pinhole diameter',
   backButton: 'Back',
   continueButton: 'Continue',
-  meter: 'Your light-meter reading',
+  meter: 'Light-meter reading',
+  easy: 'Easy',
   advanced: 'Advanced',
   shadows: 'Shadows',
   highlights: 'Highlights',
@@ -26,6 +27,7 @@ export const en = {
     'In advanced mode, we convert each reading to an exposure time and blend the two in exposure stops. The midpoint is halfway between them in EV.',
   description:
     'Use the settings that give a correct exposure on your meter or digital camera.',
+  meterExample: 'For example: ISO 100, f/16, 1/60.',
   iso: 'ISO',
   aperture: 'Aperture f',
   shutter: 'Shutter speed',

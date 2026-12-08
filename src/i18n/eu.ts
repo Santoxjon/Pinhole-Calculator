@@ -15,7 +15,8 @@ export const eu: Translation = {
   pinholeEquation: 'f zenbakia = papererainoko distantzia ÷ zuloaren diametroa',
   backButton: 'Itzuli',
   continueButton: 'Jarraitu',
-  meter: 'Fotometroaren irakurketa',
+  meter: 'Fotometro irakurketa',
+  easy: 'Erraza',
   advanced: 'Aurreratua',
   shadows: 'Itzalak',
   highlights: 'Argiak',
@@ -28,7 +29,8 @@ export const eu: Translation = {
   formulaAdvanced:
     'Modu aurreratuan, irakurketa bakoitzaren esposizio-denbora kalkulatzen dugu eta biak esposizio-pausoen arabera batzen ditugu. Erdiko puntua bietatik EV distantzia berera dago.',
   description:
-    'Adierazi itzazu zure fotometro edo kameran ageri diren ezarpenak. Adibidez: ISO 100, f/16, 1/60.',
+    'Adierazi itzazu zure fotometro edo kameran ageri diren ezarpenak.',
+  meterExample: 'Adibidez: ISO 100, f/16, 1/60.',
   iso: 'ISO',
   aperture: 'Irekidura f',
   shutter: 'Abiadura',
@@ -59,6 +61,6 @@ export const eu: Translation = {
   changeLanguage: 'Hizkuntza aldatu',
   chooseLanguage: 'Aukeratu zure hizkuntza',
   close: 'Itxi',
-  meta: 'ISO 6 paperarekin argazki estenopeikoak egiteko esposizio-kalkulagailu erraza.',
+  meta: 'ISO 6 paperarekin argazki estenopeikak egiteko esposizio-kalkulagailu erraza.',
   footerAuthor: 'Jon Santosek egina',
 };

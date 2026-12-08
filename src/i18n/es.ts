@@ -15,6 +15,7 @@ export const es: Translation = {
   backButton: 'Volver',
   continueButton: 'Continuar',
   meter: 'Lectura del fotómetro',
+  easy: 'Fácil',
   advanced: 'Avanzado',
   shadows: 'Sombras',
   highlights: 'Luces',
@@ -27,7 +28,8 @@ export const es: Translation = {
   formulaAdvanced:
     'En modo avanzado, calculamos un tiempo para cada lectura y los combinamos por pasos de exposición. El punto medio queda a la misma distancia de ambos en EV.',
   description:
-    'Introduce los ajustes que dan una exposición correcta en tu fotómetro o cámara. Por ejemplo: ISO 100, f/16, 1/60.',
+    'Introduce los ajustes que dan una exposición correcta en tu fotómetro o cámara.',
+  meterExample: 'Por ejemplo: ISO 100, f/16, 1/60.',
   iso: 'ISO',
   aperture: 'Apertura f',
   shutter: 'Velocidad',

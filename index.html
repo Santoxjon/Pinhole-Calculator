@@ -78,14 +78,28 @@
                   id="advanced"
                   type="checkbox"
                   role="switch"
+                  aria-labelledby="advanced-toggle-label"
                   aria-controls="shadow-caption advanced-fields"
                 />
-                <span data-i18n="advanced">Advanced</span>
+                <span class="mode-badge">
+                  <span class="mode-easy" data-i18n="easy">Easy</span>
+                  <span
+                    class="mode-advanced"
+                    id="advanced-toggle-label"
+                    data-i18n="advanced"
+                    >Advanced</span
+                  >
+                </span>
               </label>
             </div>
-            <p class="meter-description" data-i18n="description">
-              Use the settings that give a correct exposure on your meter or
-              digital camera.
+            <p class="meter-description">
+              <span data-i18n="description">
+                Use the settings that give a correct exposure on your meter or
+                digital camera.
+              </span>
+              <span class="meter-example" data-i18n="meterExample">
+                For example: ISO 100, f/16, 1/60.
+              </span>
             </p>
             <div id="shadow-caption" class="meter-reveal" inert>
               <div>
