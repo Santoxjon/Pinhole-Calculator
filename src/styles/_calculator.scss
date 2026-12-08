@@ -11,6 +11,43 @@ body {
 .section {
   padding: 2.5rem 1rem;
 }
+.viewport-warning {
+  display: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  p + p {
+    margin-top: 0.75rem;
+  }
+}
+@media (width < 360px) {
+  :root {
+    overflow-y: auto;
+  }
+
+  body {
+    display: grid;
+    min-height: 100dvh;
+    place-items: center;
+  }
+
+  main.section {
+    width: 100%;
+    padding-block: 1rem;
+  }
+
+  .calculator,
+  .site-footer,
+  body > dialog {
+    display: none;
+  }
+
+  .box.viewport-warning {
+    display: block;
+    margin: 0;
+    border-color: palette.$primary;
+  }
+}
 .calculator {
   max-width: 480px;
   margin: auto;
