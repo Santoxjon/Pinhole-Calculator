@@ -52,6 +52,8 @@ export const es: Translation = {
   formulaExplanation:
     'El tiempo medido se expresa en segundos: 1/60 significa 1 ÷ 60 segundos. La relación entre aperturas se eleva al cuadrado porque la cantidad de luz depende del área del orificio. La relación entre valores ISO compensa la menor sensibilidad del papel.',
   seconds: 'segundos',
+  shortExposureWarning:
+    'El tiempo de exposición no es óptimo para una cámara estenopeica. Hay demasiada luz. El orificio debe quedar abierto durante tan poco tiempo que te costará destaparlo y volver a taparlo lo bastante rápido.',
   secondUnit: 's',
   minuteUnit: 'min',
   hourUnit: 'h',

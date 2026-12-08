@@ -493,6 +493,12 @@ output {
   font-size: 0.8rem;
   color: palette.$accent-deep;
 }
+#result-warning:not(:empty) {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: palette.$primary;
+}
 output.is-empty {
   font-size: 1.125rem;
   font-weight: 500;

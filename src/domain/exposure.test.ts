@@ -6,6 +6,7 @@ import {
   evaluateExposure,
   formatExposure,
   isMeterApertureValid,
+  roundExposureSeconds,
 } from './exposure.ts';
 
 test('advanced exposure moves from the shadow time to the highlight time in stops', () => {
@@ -99,18 +100,30 @@ test('rejects missing, negative and nonfinite readings', () => {
       RangeError,
     );
 });
-test('formats fractions and minute/hour boundaries', () => {
-  assert.equal(formatExposure(0.125), '0.125 sec');
+test('formats rounded exposure times and reports when rounding was needed', () => {
+  assert.equal(formatExposure(0.125), '1/8 sec');
+  assert.equal(formatExposure(0.03), '1/33 sec');
+  assert.equal(formatExposure(1), '1 sec');
   assert.equal(formatExposure(59.9), '1 min');
   assert.equal(formatExposure(3600), '1 hr');
   assert.equal(formatExposure(3661), '1 hr 1 min 1 sec');
+  assert.deepEqual(roundExposureSeconds(425.843, 'es'), {
+    value: '426',
+    rounded: 426,
+    approximate: true,
+  });
+  assert.deepEqual(roundExposureSeconds(0.08, 'eu'), {
+    value: '8E−2',
+    rounded: 0.08,
+    approximate: false,
+  });
 });
 
-test('formats translated duration units and decimal separators', () => {
+test('formats rounded exposures with translated duration units', () => {
   const units = { second: 's', minute: 'min', hour: 'h', locale: 'es' };
-  assert.equal(formatExposure(0.125, units), '0,125 s');
+  assert.equal(formatExposure(0.125, units), '1/8 s');
   assert.equal(formatExposure(3661, units), '1 h 1 min 1 s');
-  assert.equal(formatExposure(0.125, { ...units, locale: 'eu' }), '0,125 s');
+  assert.equal(formatExposure(0.125, { ...units, locale: 'eu' }), '1/8 s');
 });
 
 test('meter aperture limits are shared independently of the exposure equation', () => {

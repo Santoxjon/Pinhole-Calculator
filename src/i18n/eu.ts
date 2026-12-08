@@ -53,6 +53,8 @@ export const eu: Translation = {
   formulaExplanation:
     'Neurtutako denbora segundotan adierazten da: 1/60 balioak 1 ÷ 60 segundo esan nahi du. Irekiduren arteko erlazioa karratura berretzen da, argi kantitatea zuloaren azaleraren araberakoa delako. ISO balioen arteko erlazioak paperaren sentikortasun txikiagoa konpentsatzen du.',
   seconds: 'segundo',
+  shortExposureWarning:
+    'Esposizio-denbora ez da egokiena estenopeika bat erabiltzeko. Argi gehiegi dago. Zuloak argia jasotzen egon behar duen denbora oso motza da eta nekez mugituko zara hain azkar.',
   secondUnit: 's',
   minuteUnit: 'min',
   hourUnit: 'h',

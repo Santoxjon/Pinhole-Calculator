@@ -50,6 +50,8 @@ export const en = {
   formulaExplanation:
     'Use seconds for the metered time: 1/60 means 1 ÷ 60 seconds. The aperture ratio is squared because the amount of light depends on the area of the opening. The ISO ratio compensates for the lower sensitivity of the paper.',
   seconds: 'seconds',
+  shortExposureWarning:
+    'The exposure time is not ideal for a pinhole camera. There is too much light. The pinhole needs to be uncovered for such a short time that it will be difficult to uncover and cover it again quickly enough.',
   secondUnit: 'sec',
   minuteUnit: 'min',
   hourUnit: 'hr',

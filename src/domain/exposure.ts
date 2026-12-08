@@ -137,17 +137,26 @@ export function calculateExposure(settings: ExposureSettings): number {
   return seconds;
 }
 
+export function roundExposureSeconds(seconds: number, locale: string) {
+  const subsecond = seconds < 1;
+  const value = new Intl.NumberFormat(locale, {
+    notation: subsecond ? 'scientific' : 'standard',
+    maximumFractionDigits: 0,
+    useGrouping: false,
+  }).format(seconds);
+  const rounded = subsecond
+    ? Number(seconds.toExponential(0))
+    : Math.round(seconds);
+  return { value, rounded, approximate: rounded !== seconds };
+}
+
 export function formatExposure(
   seconds: number,
   units = { second: 'sec', minute: 'min', hour: 'hr', locale: 'en' },
 ): string {
-  const number = (value: number) =>
-    new Intl.NumberFormat(units.locale, { maximumSignificantDigits: 3 }).format(
-      value,
-    );
-  if (seconds < 1) return `${number(seconds)} ${units.second}`;
-  const rounded = Math.round(seconds);
-  if (rounded < 60) return `${rounded} ${units.second}`;
+  if (seconds < 1) return `1/${Math.round(1 / seconds)} ${units.second}`;
+  const { value, rounded } = roundExposureSeconds(seconds, units.locale);
+  if (rounded < 60) return `${value} ${units.second}`;
   const hours = Math.floor(rounded / 3600);
   const minutes = Math.floor((rounded % 3600) / 60);
   return [

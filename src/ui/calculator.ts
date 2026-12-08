@@ -5,6 +5,7 @@ import { bindDialogBackdrop, closeDialog } from './dialog';
 import {
   evaluateExposure,
   formatExposure,
+  roundExposureSeconds,
   PAPER_ISO,
   PINHOLE_MIN,
   type ExposureEvaluation,
@@ -32,6 +33,7 @@ export function createCalculator(
   const output = requireElement<HTMLOutputElement>('#exposure');
   const formulaHelp = requireElement<HTMLButtonElement>('#formula-help');
   const detail = requireElement<HTMLParagraphElement>('#result-detail');
+  const warning = requireElement<HTMLParagraphElement>('#result-warning');
   const shadowCaption = requireElement<HTMLDivElement>('#shadow-caption');
   const meterFields = requireElement('#meter-fields');
   const advancedFields = requireElement<HTMLDivElement>('#advanced-fields');
@@ -175,6 +177,11 @@ export function createCalculator(
     showFieldError(highlights.shutter, meterError, invalidOrder);
 
     detail.textContent = '';
+    const warningText =
+      evaluation.status === 'ready' && evaluation.seconds < 3
+        ? t.shortExposureWarning
+        : '';
+    if (warning.textContent !== warningText) warning.textContent = warningText;
     formulaHelp.hidden =
       evaluation.status !== 'ready' && evaluation.status !== 'fillInputs';
     onExposureChange(isAdvanced ? evaluation : undefined);
@@ -191,7 +198,14 @@ export function createCalculator(
       hour: t.hourUnit,
       locale: language,
     });
-    detail.textContent = `${new Intl.NumberFormat(language, { maximumSignificantDigits: 6 }).format(seconds)} ${t.seconds} · ISO ${PAPER_ISO} · f/${pinhole.valueAsNumber}`;
+    const cameraSettings = `ISO ${PAPER_ISO} · f/${pinhole.valueAsNumber}`;
+    if (seconds < 1) {
+      detail.textContent = cameraSettings;
+    } else {
+      const rounded = roundExposureSeconds(seconds, language);
+      const prefix = rounded.approximate ? '~' : '';
+      detail.textContent = `${prefix}${rounded.value} ${t.seconds} · ${cameraSettings}`;
+    }
   }
 
   function handleInput(event: Event): void {
