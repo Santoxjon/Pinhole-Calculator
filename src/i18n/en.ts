@@ -21,6 +21,8 @@ export const en = {
   sharedMeterTitle: 'Shared ISO and aperture',
   sharedMeterDescription:
     'In advanced mode, both readings use the same ISO and aperture so that only shutter speed varies between shadows and highlights. Change ISO and aperture under Shadows to update both readings.',
+  equalReadings:
+    'Shutter speeds for shadows and highlights must differ in Advanced mode. Use Easy mode if they are the same.',
   readingOrder:
     'The highlights reading should give a shorter exposure than the shadows reading. Check both readings.',
   formulaAdvanced:

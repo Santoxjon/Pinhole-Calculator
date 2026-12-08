@@ -24,6 +24,8 @@ export const eu: Translation = {
   sharedMeterTitle: 'ISO eta diafragma partekatuak',
   sharedMeterDescription:
     'Modu aurreratuan, bi irakurketek ISO eta diafragma bera erabiltzen dute, itzalen eta argien artean obturazio-abiadura bakarrik alda dadin. Bi irakurketak eguneratzeko, aldatu ISOa eta diafragma Itzalak atalean.',
+  equalReadings:
+    'Modu aurreratuan, itzalen eta argien abiadurak desberdinak izan behar dira. Berdinak badira, erabili modu erraza.',
   readingOrder:
     'Argien irakurketak itzalenak baino esposizio laburragoa eman behar du. Egiaztatu bi irakurketak.',
   formulaAdvanced:

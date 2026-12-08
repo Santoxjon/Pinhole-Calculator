@@ -79,7 +79,7 @@
                   type="checkbox"
                   role="switch"
                   aria-labelledby="advanced-toggle-label"
-                  aria-controls="shadow-caption advanced-fields"
+                  aria-controls="shadow-caption advanced-fields balance-reveal"
                 />
                 <span class="mode-badge">
                   <span class="mode-easy" data-i18n="easy">Easy</span>
@@ -134,6 +134,10 @@
                   role="group"
                   aria-labelledby="highlight-label"
                 ></div>
+              </div>
+            </div>
+            <div id="balance-reveal" class="meter-reveal" inert>
+              <div>
                 <div class="exposure-balance">
                   <label
                     class="label"
@@ -147,6 +151,7 @@
                     min="0"
                     max="100"
                     value="50"
+                    disabled
                   />
                   <div class="slider-limits" aria-hidden="true">
                     <span data-i18n="shadows">Shadows</span>

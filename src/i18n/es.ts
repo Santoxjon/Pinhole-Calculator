@@ -23,6 +23,8 @@ export const es: Translation = {
   sharedMeterTitle: 'ISO y diafragma compartidos',
   sharedMeterDescription:
     'En modo Avanzado, ambas lecturas usan el mismo ISO y diafragma para que solo varíe la velocidad entre sombras y luces. Cambia el ISO y el diafragma en Sombras para actualizar las dos lecturas.',
+  equalReadings:
+    'En modo Avanzado, las velocidades de sombras y luces deben ser distintas. Si son iguales, usa el modo Fácil.',
   readingOrder:
     'La lectura de las luces debe dar una exposición más corta que la de las sombras. Revisa ambas lecturas.',
   formulaAdvanced:

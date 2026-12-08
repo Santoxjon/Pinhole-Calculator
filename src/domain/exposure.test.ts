@@ -39,6 +39,42 @@ test('distinguishes missing inputs, invalid ranges and reversed readings', () =>
   assert.equal(evaluateExposure(180, 16, 100, 1 / 60).status, 'ready');
 });
 
+test('requires distinct shutter speeds for an advanced exposure', () => {
+  const shutter = 1 / 60;
+  const highlights = { shutter, priority: 0.5 };
+  assert.equal(
+    evaluateExposure(180, 16, 100, shutter, highlights).status,
+    'equalReadings',
+  );
+  assert.equal(
+    evaluateExposure(undefined, undefined, 100, shutter, highlights).status,
+    'equalReadings',
+  );
+  assert.equal(
+    evaluateExposure(180, 16, 100, shutter, { ...highlights, shutter: 1 / 125 })
+      .status,
+    'ready',
+  );
+  assert.equal(evaluateExposure(180, 16, 100, shutter).status, 'ready');
+});
+
+test('waits for both shutter speeds before evaluating an advanced exposure', () => {
+  assert.equal(
+    evaluateExposure(180, 16, 100, undefined, {
+      shutter: 1 / 125,
+      priority: 0.5,
+    }).status,
+    'fillInputs',
+  );
+  assert.equal(
+    evaluateExposure(180, 16, 100, 1 / 60, {
+      shutter: undefined,
+      priority: 0.5,
+    }).status,
+    'fillInputs',
+  );
+});
+
 test('converts the agreed meter reading to ISO 6 at f/180', () => {
   assert.equal(
     calculateExposure({

@@ -28,7 +28,9 @@ export function createCalculator(
   const meterError = requireElement<HTMLParagraphElement>('#meter-input-error');
   const advanced = requireElement<HTMLInputElement>('#advanced');
   const balance = requireElement<HTMLInputElement>('#exposure-balance');
+  const balanceReveal = requireElement<HTMLDivElement>('#balance-reveal');
   const output = requireElement<HTMLOutputElement>('#exposure');
+  const formulaHelp = requireElement<HTMLButtonElement>('#formula-help');
   const detail = requireElement<HTMLParagraphElement>('#result-detail');
   const shadowCaption = requireElement<HTMLDivElement>('#shadow-caption');
   const meterFields = requireElement('#meter-fields');
@@ -37,6 +39,8 @@ export function createCalculator(
   const settingsStorageKey = 'pinhole-settings';
   const baseInputs = [pinhole, ...Object.values(meter)];
   const savedInputs = [...baseInputs, highlights.shutter];
+  const defaultShutter = meter.shutter.value;
+  let selectedShutter = '';
 
   function saveInputs(): void {
     const values = Object.fromEntries(
@@ -46,6 +50,7 @@ export function createCalculator(
       settingsStorageKey,
       JSON.stringify({
         ...values,
+        shutter: selectedShutter,
         advanced: advanced.checked,
         balance: balance.valueAsNumber,
       }),
@@ -80,6 +85,12 @@ export function createCalculator(
           input.value = value;
         }
       }
+      if (
+        typeof values.shutter === 'string' &&
+        meter.shutter.value === values.shutter
+      ) {
+        selectedShutter = meter.shutter.value;
+      }
     } catch {
       /* Ignore malformed or unavailable saved settings. */
     }
@@ -106,8 +117,20 @@ export function createCalculator(
     const language = getLanguage();
     const t = translations[language];
     const priority = balance.valueAsNumber / 100;
+    meter.shutter.value = selectedShutter || (isAdvanced ? '' : defaultShutter);
+    const shadowSpeed = meter.shutter.value;
+    const highlightSpeed = highlights.shutter.value;
+    const shadowShutter = shadowSpeed ? Number(shadowSpeed) : undefined;
+    const highlightShutter = highlightSpeed
+      ? Number(highlightSpeed)
+      : undefined;
+    const hasSpeeds =
+      shadowShutter !== undefined && highlightShutter !== undefined;
     shadowCaption.inert = !isAdvanced;
     advancedFields.inert = !isAdvanced;
+    balanceReveal.inert = !isAdvanced || !hasSpeeds;
+    balance.disabled =
+      !isAdvanced || !hasSpeeds || highlightShutter >= shadowShutter;
     highlights.iso.textContent = meter.iso.value;
     highlights.aperture.textContent = meter.aperture.value || '—';
     meterFields.setAttribute(
@@ -127,9 +150,12 @@ export function createCalculator(
       readNumber(pinhole),
       readNumber(meter.aperture),
       Number(meter.iso.value),
-      Number(meter.shutter.value),
+      shadowShutter,
       isAdvanced
-        ? { shutter: Number(highlights.shutter.value), priority }
+        ? {
+            shutter: highlightShutter,
+            priority,
+          }
         : undefined,
     );
     const invalidCamera = evaluation.status === 'pinholeRange';
@@ -149,6 +175,8 @@ export function createCalculator(
     showFieldError(highlights.shutter, meterError, invalidOrder);
 
     detail.textContent = '';
+    formulaHelp.hidden =
+      evaluation.status !== 'ready' && evaluation.status !== 'fillInputs';
     onExposureChange(isAdvanced ? evaluation : undefined);
     output.classList.toggle('is-empty', evaluation.status !== 'ready');
     if (evaluation.status !== 'ready') {
@@ -167,6 +195,14 @@ export function createCalculator(
   }
 
   function handleInput(event: Event): void {
+    if (event.target === meter.shutter) selectedShutter = meter.shutter.value;
+    if (event.target === advanced && advanced.checked)
+      highlights.shutter.value = '';
+    if (
+      advanced.checked &&
+      (event.target === meter.shutter || event.target === highlights.shutter)
+    )
+      balance.value = balance.defaultValue;
     update();
     if (event.target !== balance) saveInputs();
   }

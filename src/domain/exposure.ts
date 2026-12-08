@@ -71,6 +71,7 @@ export type ExposureEvaluation =
         | 'fillInputs'
         | 'pinholeRange'
         | 'apertureRange'
+        | 'equalReadings'
         | 'readingOrder'
         | 'range';
     };
@@ -79,8 +80,8 @@ export function evaluateExposure(
   pinhole: number | undefined,
   aperture: number | undefined,
   iso: number,
-  shutter: number,
-  highlights?: { shutter: number; priority: number },
+  shutter: number | undefined,
+  highlights?: { shutter: number | undefined; priority: number },
 ): ExposureEvaluation {
   if (
     pinhole !== undefined &&
@@ -89,18 +90,23 @@ export function evaluateExposure(
     return { status: 'pinholeRange' };
   if (aperture !== undefined && !isMeterApertureValid(aperture))
     return { status: 'apertureRange' };
+  const highlightShutter = highlights?.shutter;
+  if (shutter === undefined || (highlights && highlightShutter === undefined))
+    return { status: 'fillInputs' };
+  if (highlightShutter === shutter) return { status: 'equalReadings' };
   if (pinhole === undefined || aperture === undefined)
     return { status: 'fillInputs' };
-  if (highlights && highlights.shutter > shutter)
+  if (highlightShutter !== undefined && highlightShutter > shutter)
     return { status: 'readingOrder' };
 
   try {
     const settings = { pinhole, aperture, iso, shutter };
     const seconds = calculateExposure(settings);
-    if (!highlights) return { status: 'ready', seconds };
+    if (!highlights || highlightShutter === undefined)
+      return { status: 'ready', seconds };
     const highlightSeconds = calculateExposure({
       ...settings,
-      shutter: highlights.shutter,
+      shutter: highlightShutter,
     });
     const advanced = calculateAdvancedExposure(
       seconds,

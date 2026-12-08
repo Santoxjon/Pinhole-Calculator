@@ -251,12 +251,28 @@ body {
 .exposure-balance {
   margin-top: 1.25rem;
 
+  #balance-reveal:not([inert]) &:has(input:disabled) {
+    filter: blur(1.5px);
+  }
+
   input {
     display: block;
     width: 100%;
     min-height: 32px;
     margin: 0;
     accent-color: palette.$primary;
+
+    &:disabled {
+      cursor: default;
+
+      &::-webkit-slider-thumb {
+        opacity: 0;
+      }
+
+      &::-moz-range-thumb {
+        opacity: 0;
+      }
+    }
 
     @media (forced-colors: none) {
       appearance: none;
@@ -307,11 +323,23 @@ body {
   }
 
   .slider-limits {
+    position: relative;
     display: flex;
     justify-content: space-between;
     gap: 0.5rem;
     color: palette.$muted;
     font-size: 0.8rem;
+
+    &::before {
+      position: absolute;
+      inset-block-end: 100%;
+      inset-inline: 0;
+      width: 2px;
+      height: 0.375rem;
+      margin-inline: auto;
+      border-inline-start: 2px solid palette.$primary;
+      content: '';
+    }
   }
 }
 .field:not(:last-child) {

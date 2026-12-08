@@ -48,12 +48,16 @@ function renderFields(containerId: string, prefix = '', shared = false): void {
         : field.key === 'shutter'
           ? `${value < 1 ? `1/${Math.round(1 / value)}` : value}`
           : String(value);
+    const placeholder =
+      field.key === 'shutter'
+        ? `<option value="" ${shared ? 'selected' : ''} disabled hidden>—</option>`
+        : '';
     const control =
       shared && field.key !== 'shutter'
         ? `<div class="aperture-input"><button type="button" class="input shared-meter-setting" id="${id}" aria-haspopup="dialog" aria-controls="shared-meter-dialog" aria-labelledby="highlight-label ${id}-label ${id}-value"><span id="${id}-value"></span></button></div>`
         : field.key === 'aperture'
           ? `<div class="aperture-input"><input class="input" id="${id}" name="${id}" type="number" inputmode="decimal" min="${METER_APERTURE_MIN}" max="${METER_APERTURE_MAX}" step="any" placeholder="${field.initial}" required /></div>`
-          : `<div class="select is-fullwidth is-medium"><select id="${id}" name="${id}">${field.values.map((value) => `<option value="${value}" ${value === field.initial ? 'selected' : ''}>${label(value)}</option>`).join('')}</select></div>`;
+          : `<div class="select is-fullwidth is-medium"><select id="${id}" name="${id}">${placeholder}${field.values.map((value) => `<option value="${value}" ${!shared && value === field.initial ? 'selected' : ''}>${label(value)}</option>`).join('')}</select></div>`;
     container.insertAdjacentHTML(
       'beforeend',
       `<div class="field"><label class="label" id="${id}-label" for="${id}">${field.key === 'shutter' ? '<span class="shutter-label-full" data-i18n="shutter">Shutter speed</span><span class="shutter-label-short" data-i18n="shutterShort">s. speed</span>' : `<span data-i18n="${field.key}">${field.label}</span>`}</label>${control}</div>`,
